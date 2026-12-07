@@ -1,0 +1,65 @@
+# PIO-plus RTL
+
+The Tiny Tapeout top is `tt_um_pio_plus_v15` in `src/`. The baseline has one
+16-bit engine, 64 writable instruction words, a four-word TX FIFO, a two-word
+RX FIFO, and the programmable CRC unit. `ADDR_WIDTH=5` selects 32 words.
+`ENABLE_CRC=0` removes CRC state and logic and makes CRC instructions and
+MOV accesses to the CRC registers illegal.
+
+## ASIC implementation
+
+- All sequential logic uses the system clock. A divider enables execution,
+  and two-stage synchronizers sample management SPI and protocol inputs.
+- FIFO reset clears pointers and occupancy. A power-on scrub initializes one
+  program word per cycle without a reset on each program bit. Wait at least
+  64 system clocks after reset before asserting management CS.
+- APPLY validates shadow configuration and registers the pin masks and
+  claim violations. Instruction retirement gates register and FIFO updates.
+  Pad output enable is masked by the active claim.
+- Management SPI uses mode 0 and a 24-clock frame. Hold CS low through
+  sampling of the final rising edge. The baseline targets 1 MHz with a
+  60 MHz system clock.
+- The register interface uses idle PC to qualify watchdogs. The optional
+  build parameter `WATCH_OPEN_DRAIN=1` also qualifies stalls when any
+  claimed open-drain pin is held low.
+- Hardware samples the external pad inputs. Electrical contention and
+  actual pad delay require board or physical-timing verification.
+
+## Verification
+
+From the project root, run `python rtl/run_rtl.py` with Icarus Verilog on
+PATH. This runs the next-PC sweep and loads firmware over the wrapper's SPI
+pins. It compares SPI and I2C output values, output enables, and RX words
+against Python fixtures, including I2C address NACK. It also checks CRC-16/USB,
+cancelled reads and writes, dirty-image rejection, and fault/reset behavior.
+The regression exercises both program depths with CRC enabled and disabled.
+The extended I2C program runs on the 64-word builds.
+
+Run `python run_audit.py` for the Python reference suite.
+
+| Program words | CRC | Generic Yosys cells |
+| --- | --- | ---: |
+| 32 | Off | 7,464 |
+| 32 | On | 8,698 |
+| 64 | Off | 9,090 |
+| 64 | On | 10,334 |
+
+These counts use `synth -flatten -noabc` and `check -assert`. Moving
+count selection out of the CRC recurrence reduced the 64-word CRC-enabled
+build's longest generic logic path from 79 to 65 levels and added 232
+generic cells. These results do not measure physical area or delay.
+
+The pin regression passed on a generic synthesized 64-word CRC-enabled
+netlist using eight system clocks per management SPI half-period to speed
+up simulation. The RTL and IHP workflow use 30 clocks per half-period.
+
+The Tiny Tapeout workflow targets 8x4 IHP CMOS5L tiles at a 16.666 ns period.
+The verified candidate in `artifacts/wire500-cap370/` passes full Tiny Tapeout
+precheck, LVS, extracted timing, and functional gate simulation with IHP cell
+models. Functional simulation does not annotate routed delays. The manual
+`Package verified local GDS` workflow packages the saved files and runs
+precheck. See [PHYSICAL_RESULTS.md](PHYSICAL_RESULTS.md) for measured results
+and the distinction between the local artifact and a standard source build.
+
+
+

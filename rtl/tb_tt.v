@@ -1,0 +1,196 @@
+`timescale 1ns / 1ps
+module tb_tt;
+    parameter ADDR_WIDTH = 6;
+    parameter ENABLE_CRC = 1;
+    reg clk=0, rst_n=0;
+    always #8.333 clk=~clk;
+    reg [7:0] ui=8'h20, uio=8'hff;
+    wire [7:0] uo, value, oe;
+`ifdef GL_TEST
+    tt_um_pio_plus_v15 dut (
+`else
+    tt_um_pio_plus_v15 #(.ADDR_WIDTH(ADDR_WIDTH),.ENABLE_CRC(ENABLE_CRC)) dut (
+`endif
+        .ui_in(ui), .uo_out(uo), .uio_in(uio), .uio_out(value), .uio_oe(oe),
+        .ena(1'b1), .clk(clk), .rst_n(rst_n)
+    );
+
+    event final_spi_edge;
+
+    task exchange;
+        input [23:0] outgoing;
+        input integer clocks;
+        output [15:0] incoming;
+        integer i;
+        begin
+            incoming=0;
+            @(negedge clk);
+            ui[5]=0;
+            repeat (30) @(negedge clk);
+            for (i=23; i>=24-clocks; i=i-1) begin
+                ui[7]=outgoing[i];
+                repeat (30) @(negedge clk);
+                ui[6]=1;
+                if (i==0) -> final_spi_edge;
+                if (i<16) incoming={incoming[14:0],uo[7]};
+                repeat (30) @(negedge clk);
+                ui[6]=0;
+            end
+            repeat (30) @(negedge clk);
+            ui[5]=1;
+            repeat (30) @(negedge clk);
+        end
+    endtask
+
+    task write_reg;
+        input [6:0] address;
+        input [15:0] data;
+        reg [15:0] unused;
+        begin
+            exchange({1'b1,address,data},24,unused);
+        end
+    endtask
+
+    task expect_read;
+        input [6:0] address;
+        input [15:0] expected, mask;
+        reg [15:0] received;
+        begin
+            exchange({1'b0,address,16'd0},24,received);
+            if ((received & mask) !== (expected & mask))
+                $fatal(1,"read %02h expected %04h mask %04h, got %04h", address, expected, mask, received);
+        end
+    endtask
+
+    task power_reset;
+        begin
+            @(negedge clk);
+            rst_n=0;
+            ui=8'h20;
+            uio=8'hff;
+            repeat (5) @(negedge clk);
+            rst_n=1;
+            repeat (70) @(negedge clk);
+        end
+    endtask
+
+    task protocol;
+        input [8*32-1:0] filename;
+        integer file_handle, config_count, cycles, rx_count, i, fields;
+        reg [6:0] address;
+        reg [15:0] word, cancelled;
+        reg [7:0] uo_expected, value_expected, oe_expected;
+        begin
+            power_reset();
+            file_handle=$fopen(filename,"r");
+            if (!file_handle) $fatal(1,"cannot open fixture %0s",filename);
+            fields=$fscanf(file_handle,"%d %d %d",config_count,cycles,rx_count);
+            if (fields != 3) $fatal(1,"fixture header");
+            for (i=0; i<config_count; i=i+1) begin
+                fields=$fscanf(file_handle,"%h %h",address,word);
+                if (fields != 2) $fatal(1,"fixture configuration");
+                write_reg(address,word);
+            end
+            expect_read(7,0,16'hffff);
+            fork
+                write_reg(0,1);
+                begin
+                    @final_spi_edge;
+                    repeat (3) @(posedge clk);
+                    for (i=0; i<cycles; i=i+1) begin
+                        @(negedge clk);
+                        fields=$fscanf(file_handle,"%h %h %h %h %h",ui[0],uio,
+                                       uo_expected,value_expected,oe_expected);
+                        if (fields != 5) $fatal(1,"fixture trace");
+                        if ({uo[6:0],value,oe} !== {uo_expected[6:0],value_expected,oe_expected})
+                            $fatal(1,"%0s cycle %0d: UO=%h UIO=%h OE=%h expected %h %h %h",
+                                   filename,i,uo[6:0],value,oe,uo_expected,value_expected,oe_expected);
+                    end
+                end
+            join
+            // Cancelling a read after its command byte leaves RX untouched.
+            exchange(24'h050000,13,cancelled);
+            expect_read(6,rx_count << 8,16'hffff);
+            for (i=0; i<rx_count; i=i+1) begin
+                fields=$fscanf(file_handle,"%h",word);
+                if (fields != 1) $fatal(1,"fixture RX");
+                expect_read(5,word,16'hffff);
+            end
+            expect_read(6,0,16'hffff);
+            expect_read(2,0,16'hffff);
+            write_reg(0,2);
+            expect_read(1,0,16'h0201);
+            $fclose(file_handle);
+            $display("PASS %0s (%0d pin cycles)",filename,cycles);
+        end
+    endtask
+
+    task crc_packet;
+        integer i;
+        begin
+            power_reset();
+            // CRC-16/USB of ASCII 123456789. Stream through the four-word TX FIFO.
+            write_reg(7'h40,16'h80a0); // PULL block
+            write_reg(7'h41,16'ha0e6); // MOV CRCPOLY, OSR
+            write_reg(7'h42,16'h80a0);
+            write_reg(7'h43,16'ha0c6); // MOV CRC, OSR
+            write_reg(7'h44,16'h80a0);
+            write_reg(7'h45,16'ha046); // MOV Y, OSR
+            write_reg(7'h46,16'h80a0);
+            write_reg(7'h47,16'h6028); // OUT X, 8
+            write_reg(7'h48,16'he028); // CRC STEP X, 8
+            write_reg(7'h49,16'h0086); // JMP Y--, 6
+            write_reg(7'h4a,16'ha08f); // MOV ISR, ~CRC
+            write_reg(7'h4b,16'h8020); // PUSH block
+            write_reg(7'h10,16'h02c0);
+            write_reg(7'h16,16'h0002);
+            write_reg(0,16);
+            write_reg(4,16'ha001);
+            write_reg(4,16'hffff);
+            write_reg(4,16'd8);
+            write_reg(0,1);
+            for (i=1; i<=9; i=i+1) write_reg(4,16'h30 + i[15:0]);
+            expect_read(5,16'hb4c8,16'hffff);
+            expect_read(2,0,16'hffff);
+            $display("PASS CRC-16/USB check word through management SPI");
+        end
+    endtask
+
+    reg [15:0] ignored;
+    initial begin
+        protocol("spi.txt");
+        if (ADDR_WIDTH == 6) begin
+            protocol("i2c.txt");
+            protocol("i2c_nack.txt");
+        end
+        if (ENABLE_CRC) crc_packet();
+        power_reset();
+        // Cancel a partial write, then verify a dirty image cannot run.
+        exchange(24'hc0ffff,23,ignored);
+        expect_read(16'h40,0,16'hffff);
+        write_reg(16'h40,16'hffff);
+        write_reg(0,1);
+        expect_read(1,16'h0400,16'h0401);
+        expect_read(7,2,16'hffff);
+        write_reg(0,16);
+        write_reg(0,1);
+        expect_read(2,16'h20,16'hffff);
+        write_reg(2,16'h20);
+        write_reg(0,1);
+        expect_read(1,0,1);
+        write_reg(0,8);
+        expect_read(16'h40,16'hffff,16'hffff);
+        $display("PASS management cancellation, dirty protection, and fault/reset (width=%0d CRC=%0d)",
+                 ADDR_WIDTH, ENABLE_CRC);
+        $finish;
+    end
+
+    initial begin
+        #20000000;
+        $fatal(1,"simulation timeout");
+    end
+endmodule
+
+
+
+

@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+/runs/
+/tt/
+/artifacts/*
+!/artifacts/wire500-cap370/

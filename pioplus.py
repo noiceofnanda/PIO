@@ -1,0 +1,199 @@
+"""PIO-plus ISA v0.2 draft: assembler + cycle-level reference model.
+Conventions (model): every pin write made in tick t is visible to everyone at the start of tick t+1.
+Inputs are sampled at the start of a tick (2-flop sync latency assumed to fit inside one tick)."""
+import re
+from collections import deque
+from dataclasses import dataclass
+
+W = 16; MASK = 0xFFFF
+JMP_COND = {'': 0, 'always': 0, '!x': 1, 'x--': 2, '!y': 3, 'y--': 4, 'x!=y': 5, 'pin': 6, '!osre': 7}
+IN_SRC  = {'pins': 0, 'x': 1, 'y': 2, 'null': 3, 'osr': 5}
+OUT_DST = {'pins': 0, 'x': 1, 'y': 2, 'null': 3, 'pindirs': 4, 'pc': 5, 'isr': 7}
+MOV_DST = {'pins': 0, 'x': 1, 'y': 2, 'pc': 3, 'isr': 4, 'osr': 5}
+MOV_SRC = {'pins': 0, 'x': 1, 'y': 2, 'null': 3, 'status': 4, 'isr': 5, 'osr': 6}
+MOV_OP  = {'': 0, '!': 1, '~': 1, '::': 2}
+SET_DST = {'pins': 0, 'x': 1, 'y': 2, 'pindirs': 4}
+OPNAME = ['jmp', 'wait', 'in', 'out', 'pushpull', 'mov', 'set', 'flag']
+
+@dataclass
+class Cfg:
+    sideset_count: int = 0
+    sideset_opt: bool = False
+    side_pindir: bool = False
+    sideset_base: int = 0
+    in_base: int = 0
+    out_base: int = 0
+    out_count: int = 1
+    set_base: int = 0
+    set_count: int = 1
+    jmp_pin: int = 0
+    wrap_bottom: int = 0
+    wrap_top: int = 31
+
+def delay_bits(cfg): return 5 - cfg.sideset_count - (1 if cfg.sideset_opt else 0)
+
+def enc_sd(cfg, side, delay):
+    n = cfg.sideset_count; o = 1 if cfg.sideset_opt else 0; db = delay_bits(cfg)
+    assert 0 <= delay < (1 << db), f"delay {delay} does not fit in {db} bits"
+    f = delay
+    if n:
+        if side is None:
+            assert o, "side-set value required (non-optional side-set)"; en, sv = 0, 0
+        else:
+            en, sv = 1, side; assert 0 <= sv < (1 << n)
+        f |= sv << db
+        if o: f |= en << (db + n)
+    else:
+        assert side is None
+    return f
+
+def dec_sd(cfg, f):
+    n = cfg.sideset_count; o = 1 if cfg.sideset_opt else 0; db = delay_bits(cfg)
+    delay = f & ((1 << db) - 1); side = None
+    if n:
+        sv = (f >> db) & ((1 << n) - 1)
+        en = (f >> (db + n)) & 1 if o else 1
+        side = sv if en else None
+    return side, delay
+
+def _imm(s, labels):
+    s = s.strip()
+    return labels[s] if s in labels else int(s, 0)
+
+def enc_line(line, labels, cfg):
+    delay = 0; side = None
+    m = re.search(r'\[(\d+)\]', line)
+    if m: delay = int(m.group(1)); line = line.replace(m.group(0), '')
+    m = re.search(r'\bside\s+(\S+)', line)
+    if m: side = int(m.group(1), 0); line = line[:m.start()] + line[m.end():]
+    line = line.strip()
+    mn, _, rest = line.partition(' '); mn = mn.lower(); rest = rest.strip()
+    args = [a.strip() for a in rest.split(',')] if rest else []
+    if mn == 'nop': mn, args = 'mov', ['y', 'y']
+    if mn == 'jmp':
+        cond, tgt = ('', args[0]) if len(args) == 1 else (args[0].lower(), args[1])
+        op, operand = 0, (JMP_COND[cond] << 5) | (_imm(tgt, labels) & 31)
+    elif mn == 'wait':
+        pol, kind, idx = rest.split()
+        op = 1; operand = (int(pol) << 7) | ({'pin': 0, 'flag': 2}[kind] << 5) | (int(idx) & 31)
+    elif mn in ('in', 'out'):
+        n = int(args[1], 0); assert 1 <= n <= W
+        op = 2 if mn == 'in' else 3
+        tab = IN_SRC if mn == 'in' else OUT_DST
+        operand = (tab[args[0].lower()] << 5) | (n % W)
+    elif mn in ('push', 'pull'):
+        blk = 0 if 'noblock' in rest else 1
+        op = 4; operand = ((1 if mn == 'pull' else 0) << 7) | (blk << 5)
+    elif mn == 'mov':
+        src = args[1]; opk = ''
+        for p in ('::', '!', '~'):
+            if src.startswith(p): opk = p; src = src[len(p):]; break
+        op = 5; operand = (MOV_DST[args[0].lower()] << 5) | (MOV_OP[opk] << 3) | MOV_SRC[src.lower()]
+    elif mn == 'set':
+        v = _imm(args[1], labels); assert 0 <= v < 32
+        op = 6; operand = (SET_DST[args[0].lower()] << 5) | v
+    else:
+        raise ValueError("unknown mnemonic: " + line)
+    return (op << 13) | (enc_sd(cfg, side, delay) << 8) | operand
+
+def assemble(text, cfg):
+    items = []; labels = {}
+    for raw in text.splitlines():
+        line = raw.split(';')[0].strip()
+        if not line: continue
+        while True:
+            m = re.match(r'^([A-Za-z_]\w*):\s*(.*)$', line)
+            if not m: break
+            labels[m.group(1)] = len(items); line = m.group(2)
+        if line: items.append(line)
+    return [enc_line(l, labels, cfg) for l in items], labels, items
+
+class Engine:
+    def __init__(self, words, cfg, fifo_depth=4):
+        self.mem = list(words) + [0] * (32 - len(words)); self.cfg = cfg
+        self.pc = cfg.wrap_bottom; self.x = self.y = self.osr = self.isr = 0
+        self.osr_shifted = W; self.isr_cnt = 0
+        self.tx = deque(); self.rx = deque(); self.depth = fifo_depth
+        self.out_lat = 0; self.dirs = 0
+        self.delay = 0; self.in_prog = False; self.ticks = 0; self.stalled = 0
+
+    def _wbits(self, reg, base, cnt, val):
+        for k in range(cnt):
+            b = (val >> k) & 1
+            reg = (reg & ~(1 << (base + k))) | (b << (base + k))
+        return reg
+
+    def _apply_side(self, side):
+        c = self.cfg
+        if side is None: return
+        if c.side_pindir: self.dirs = self._wbits(self.dirs, c.sideset_base, c.sideset_count, side)
+        else: self.out_lat = self._wbits(self.out_lat, c.sideset_base, c.sideset_count, side)
+
+    def step(self, pins):
+        self.ticks += 1
+        if self.delay > 0: self.delay -= 1; return
+        c = self.cfg; ins = self.mem[self.pc]
+        op = ins >> 13; side, delay = dec_sd(c, (ins >> 8) & 31); o = ins & 255
+        if not self.in_prog: self._apply_side(side); self.in_prog = True
+        done, tgt = True, None
+        if op == 0:
+            cond = o >> 5; t = o & 31
+            if cond == 0: take = True
+            elif cond == 1: take = self.x == 0
+            elif cond == 2: take = self.x != 0; self.x = (self.x - 1) & MASK
+            elif cond == 3: take = self.y == 0
+            elif cond == 4: take = self.y != 0; self.y = (self.y - 1) & MASK
+            elif cond == 5: take = self.x != self.y
+            elif cond == 6: take = bool((pins >> c.jmp_pin) & 1)
+            else: take = self.osr_shifted < W
+            if take: tgt = t
+        elif op == 1:
+            pol = o >> 7; src = (o >> 5) & 3; idx = o & 31
+            assert src == 0, "only wait-pin modelled"
+            if ((pins >> idx) & 1) != pol: done = False
+        elif op == 2:
+            src = o >> 5; n = (o & 31) or W
+            val = {0: (pins >> c.in_base), 1: self.x, 2: self.y, 3: 0, 5: self.osr}[src] & ((1 << n) - 1)
+            self.isr = ((self.isr << n) | val) & MASK; self.isr_cnt = min(W, self.isr_cnt + n)
+        elif op == 3:
+            dst = o >> 5; n = (o & 31) or W
+            val = (self.osr >> (W - n)) & ((1 << n) - 1)
+            self.osr = (self.osr << n) & MASK; self.osr_shifted = min(W, self.osr_shifted + n)
+            if dst == 0: self.out_lat = self._wbits(self.out_lat, c.out_base, c.out_count, val)
+            elif dst == 1: self.x = val
+            elif dst == 2: self.y = val
+            elif dst == 4: self.dirs = self._wbits(self.dirs, c.out_base, c.out_count, val)
+            elif dst == 5: tgt = val & 31
+            elif dst == 7: self.isr = val; self.isr_cnt = n
+        elif op == 4:
+            blk = (o >> 5) & 1
+            if o >> 7:  # pull
+                if self.tx: self.osr = self.tx.popleft(); self.osr_shifted = 0
+                elif blk: done = False
+                else: self.osr = self.x; self.osr_shifted = 0
+            else:       # push
+                if len(self.rx) < self.depth: self.rx.append(self.isr)
+                elif blk: done = False
+                if done: self.isr = 0; self.isr_cnt = 0
+        elif op == 5:
+            dst = o >> 5; opk = (o >> 3) & 3; src = o & 7
+            v = {0: (pins >> c.in_base) & MASK, 1: self.x, 2: self.y, 3: 0, 4: 0, 5: self.isr, 6: self.osr}[src]
+            if opk == 1: v ^= MASK
+            elif opk == 2: v = int(format(v, '016b')[::-1], 2)
+            if dst == 0: self.out_lat = self._wbits(self.out_lat, c.out_base, c.out_count, v)
+            elif dst == 1: self.x = v
+            elif dst == 2: self.y = v
+            elif dst == 3: tgt = v & 31
+            elif dst == 4: self.isr = v; self.isr_cnt = 0
+            elif dst == 5: self.osr = v; self.osr_shifted = 0
+        elif op == 6:
+            dst = o >> 5; v = o & 31
+            if dst == 0: self.out_lat = self._wbits(self.out_lat, c.set_base, c.set_count, v)
+            elif dst == 1: self.x = v
+            elif dst == 2: self.y = v
+            elif dst == 4: self.dirs = self._wbits(self.dirs, c.set_base, c.set_count, v)
+        else:
+            raise NotImplementedError("flag")
+        if not done: self.stalled += 1; return
+        self.in_prog = False; self.delay = delay
+        self.pc = tgt if tgt is not None else (c.wrap_bottom if self.pc == c.wrap_top else (self.pc + 1) % 32)

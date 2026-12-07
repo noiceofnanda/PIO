@@ -1,0 +1,30 @@
+name: Package verified local GDS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gds:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify signed-off artifact files
+        working-directory: artifacts/wire500-cap370
+        run: sha256sum --check SHA256SUMS
+      - uses: TinyTapeout/tt-gds-action/custom_gds@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l
+          top_module: tt_um_pio_plus_v15
+          gds_path: artifacts/wire500-cap370/tt_um_pio_plus_v15.gds
+          lef_path: artifacts/wire500-cap370/tt_um_pio_plus_v15.lef
+          verilog_path: artifacts/wire500-cap370/tt_um_pio_plus_v15.v
+      - name: Verify packaged source files
+        run: (cd tt_submission && sha256sum --check ../artifacts/wire500-cap370/SHA256SUMS)
+  precheck:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a

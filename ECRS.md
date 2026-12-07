@@ -1,0 +1,10 @@
+# Encoding change requests
+
+No encoded instruction or existing model semantics changed in this audit. Golden CSVs were left untouched.
+
+| ID | Proposal and evidence | Encoding and cost | Affected tests |
+|---|---|---|---|
+| ECR-01 | Keep current side-set-on-entry semantics. A stall holds that level. Apply delay after retirement. Spell out architectural-state exceptions and specify which I/O edges must precede a potentially blocking instruction. WAIT trace is executable in audit_v14.py. | No encoding or implementation change relative to v14. | WAIT trace, SPI/I²C goldens. Extend trace assertions to blocked IN/OUT/PULL/PUSH before freezing. |
+| ECR-02 | Consider enforcing the host-selected execution bank, including sequential and computed PC writes. The existing validator admits cross-bank writers with unclaimed pin ranges. Decide whether violations trap, or whether validated 64-word single-program mode should coexist with partitioned mode. | Existing PC encoding retained. Changes behavior for some existing words. Trap/control cost unknown. A fixed-bank implementation could remove a runtime bank selection path, while dual mode would add selection/control. | Add crossing cases for fall-through, MOV PC and OUT PC, with both wrap locations. Recheck co-resident image and goldens. |
+| ECR-03 | Define invalid words and config-dependent reserved bits. Prefer one documented illegal-instruction fault path. Today some encodings retire and others crash. Decide whether MOV STATUS stays a defined zero alias or becomes reserved. | No instruction reassignment proposed. Decode and fault cost unknown. | Exhaustive raw-word tests, assembler validation, exception/fault behavior and golden comparison. |
+| ECR-04 | Leave CRC and memory sizing provisional pending campaign A. CRC arithmetic passes bundled vectors, while no submitted program uses it to complete a wire protocol. The current co-resident image occupies 36 words. | No proposal to reassign opcode 7. RAM payload increases by 512 bits between 32 and 64 words. CRC has 32 state bits plus update logic. Physical cost unknown. | CRC-5/16 suite, CRC golden, bank-switch suite and area matrix. |

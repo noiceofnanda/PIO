@@ -1,0 +1,4 @@
+*.sh text eol=lf
+artifacts/wire500-cap370/tt_um_pio_plus_v15.gds -text
+artifacts/wire500-cap370/tt_um_pio_plus_v15.lef -text
+artifacts/wire500-cap370/tt_um_pio_plus_v15.v -text
