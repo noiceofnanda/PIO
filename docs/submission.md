@@ -90,6 +90,10 @@ that input. The workflow verified all three files against `SHA256SUMS` before
 and after packaging. Use the specific run linked above as the submission
 reference.
 
+The [project showcase](https://noise-of-nanda.github.io/pio-plus/) provides
+the layout preview, a direct IHP CMOS5L viewer link, and verification links.
+The viewer loads the GDS from the passing workflow's immutable commit.
+
 The build used LibreLane `3.1.0.dev4` and IHP SG13CMOS5L PDK revision
 `89d42ee6d2fd9b50b86a1aada6fee6673c3e6008`. LVS used Magic 8.3 revision 677
 and Netgen 1.5.323. The repository includes the

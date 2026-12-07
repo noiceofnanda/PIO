@@ -61,5 +61,19 @@ models. Functional simulation does not annotate routed delays. The manual
 precheck. See [Physical results](physical.md) for measured results
 and the distinction between the local artifact and a standard source build.
 
+For a delay-annotated functional run, use Icarus Verilog 13 and the SDF from
+the same routed checkpoint as the netlist. Run once per extracted corner,
+setting `SDF` to that corner's file and `CELL_MODELS` to the IHP standard-cell
+Verilog directory:
+
+```sh
+python rtl/run_rtl.py --netlist artifacts/wire500-cap370/tt_um_pio_plus_v15.v \
+  --sdf "$SDF" "$CELL_MODELS/sg13cmos5l_stdcell.v" "$CELL_MODELS/sg13cmos5l_udp.v"
+```
+
+The runner enables specify paths and interconnect delays. Icarus does not
+enforce the library's setup and hold timing checks. Use extracted STA for
+those checks.
+
 
 

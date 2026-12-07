@@ -119,7 +119,7 @@ def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None):
             print(f"{value:x}", file=output)
 
 
-def run(netlist=None, cell_models=()):
+def run(netlist=None, cell_models=(), sdf=None):
     with TemporaryDirectory(prefix="pio-rtl-") as directory:
         work = Path(directory)
         fixture(work / "spi.txt", i2c=False)
@@ -132,11 +132,13 @@ def run(netlist=None, cell_models=()):
         sources = sorted((ROOT / "src").glob("*.v"))
         exe = work / "sim.vvp"
         if netlist:
-            subprocess.run(["iverilog", "-g2012", "-DGL_TEST", "-DFUNCTIONAL", "-DSIM",
+            timing_flags = ["-gspecify", "-ginterconnect"] if sdf else ["-DFUNCTIONAL"]
+            subprocess.run(["iverilog", "-g2012", "-DGL_TEST", "-DSIM", *timing_flags,
                             "-s", "tb_tt", "-o", str(exe), str(netlist),
                             *map(str, cell_models), str(ROOT / "rtl/tb_tt.v")],
                            cwd=work, check=True)
-            subprocess.run(["vvp", str(exe)], cwd=work, check=True)
+            annotation = ['-sdf-warn', f'+sdf={sdf}'] if sdf else []
+            subprocess.run(["vvp", str(exe), *annotation], cwd=work, check=True)
             return
         subprocess.run(["iverilog", "-g2012", "-s", "tb_pc_next", "-o", str(exe),
                         str(ROOT / "src/pio_pc_next.v"), str(ROOT / "rtl/tb_pc_next.v")],
@@ -153,8 +155,11 @@ def run(netlist=None, cell_models=()):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--netlist", type=lambda path: Path(path).resolve())
+    parser.add_argument("--sdf", type=lambda path: Path(path).resolve())
     parser.add_argument("cell_models", nargs="*", type=lambda path: Path(path).resolve())
     args = parser.parse_args()
-    run(args.netlist, args.cell_models)
+    if args.sdf and (not args.netlist or not args.sdf.is_file()):
+        parser.error('--sdf requires --netlist and an existing SDF file')
+    run(args.netlist, args.cell_models, args.sdf)
 
 

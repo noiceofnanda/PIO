@@ -17,6 +17,14 @@ module tb_tt;
 
     event final_spi_edge;
 
+`ifdef GL_TEST
+    string sdf_path;
+    initial begin
+        if ($value$plusargs("sdf=%s", sdf_path))
+            $sdf_annotate(sdf_path, dut);
+    end
+`endif
+
     task exchange;
         input [23:0] outgoing;
         input integer clocks;
