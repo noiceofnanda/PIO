@@ -6,12 +6,12 @@ import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "model"))
 
-from audit_host_v15 import write
+from audit_host import write
 from audit_i2c_nack import NackSlave, TX, assembled
 from audit_protocol_host import load, drain
-from host_v15 import CONTROL, RUN
+from host import CONTROL, RUN
 from models import SpiSlaveMode0
 from protocols import spi_master
 

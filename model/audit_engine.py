@@ -3,10 +3,10 @@ import unittest
 from pathlib import Path
 
 from audit_v14 import BIT, DIV, program, serialize, uart_frame
-from cycle_v14 import CycleAdapter
+from cycle import CycleAdapter
 from host_fabric import HostFabric
 from models import run_i2c_read
-from pioplus_v14 import Cfg, Engine, apply_wrap, assemble
+from isa import Cfg, Engine, apply_wrap, assemble
 from protocols import i2c_master
 
 ROOT = Path(__file__).resolve().parent

@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from audit_v14 import BIT, DIV, program, serialize, uart_frame
-from cycle_v14 import CycleAdapter
-from pioplus_v14 import Cfg, apply_wrap, assemble
+from cycle import CycleAdapter
+from isa import Cfg, apply_wrap, assemble
 
 ROOT = Path(__file__).resolve().parent
 

@@ -1,6 +1,6 @@
 # PIO-plus v15 candidate specification
 
-This candidate consolidates the changes since the v14 behavioral reference. Inherit the instruction layouts, machine state and legal instruction semantics from [ISA_REFERENCE.md](ISA_REFERENCE.md) except where specified below. The v15 Python prototype is opt-in. The v14 reference and golden CSVs remain the baseline for compatibility checks.
+This candidate consolidates the changes since the v14 behavioral reference. Inherit the instruction layouts, machine state and legal instruction semantics from [ISA_REFERENCE.md](encoding.md) except where specified below. The v15 Python prototype is opt-in. The v14 reference and golden CSVs remain the baseline for compatibility checks.
 
 ## Instruction timing and stalls
 
@@ -30,7 +30,7 @@ Explicit taken targets have priority over automatic wrap. Banked mode uses that 
 
 A bank violation prevents target fetch and discards instruction effects on the faulting tick. Side-set committed on an earlier stalled tick stays in the pre-fault history. The fault disables the engine, clears directions and selects the claim's safe output state. The host sees a synchronized fabric fault event.
 
-A host switch requires a stopped engine. STOP requests a halt at the configured idle PC after pending delay ticks; ABORT stops immediately. Commit validated configuration, scope, idle PC, and pad claim atomically. Clear datapath and FIFOs on success and keep the new engine stopped until RUN. Program memory is edited directly while stopped and must pass APPLY before RUN. Rejection preserves the live engine and pads. Firmware defines a wire-safe idle PC. See the [integration contract](V15_INTEGRATION.md) for reserved pins, dirty memory, and explicit shift and watchdog rules.
+A host switch requires a stopped engine. STOP requests a halt at the configured idle PC after pending delay ticks; ABORT stops immediately. Commit validated configuration, scope, idle PC, and pad claim atomically. Clear datapath and FIFOs on success and keep the new engine stopped until RUN. Program memory is edited directly while stopped and must pass APPLY before RUN. Rejection preserves the live engine and pads. Firmware defines a wire-safe idle PC. See the [integration contract](integration.md) for reserved pins, dirty memory, and explicit shift and watchdog rules.
 
 ## Reserved words
 
@@ -66,4 +66,4 @@ RX_OVERRUN is a separate status event. Set it on a dropped PUSH NOBLOCK record a
 
 ## Evidence and freeze status
 
-Run python run_audit.py for the v14 suite plus the v15 studies. The scoped prototype covers execution policy, stop/switch/run, reserved operands and the sticky fault register. Separate behavioral tests cover UART and the 42-word I²C target-NACK use case. The [host register map](HOST_INTERFACE.md) is executable at frame boundaries. Physical management SPI, CDC and pad timing in RTL, complete protocol conformance, synthesis and gate-level verification remain open. Retain the existing CRC instruction pending area and complete wire-protocol evidence.
+Run python model/verify.py for the v14 suite plus the v15 studies. The scoped prototype covers execution policy, stop/switch/run, reserved operands and the sticky fault register. Separate behavioral tests cover UART and the 42-word I²C target-NACK use case. The [host register map](host.md) is executable at frame boundaries. See [RTL verification](rtl.md) and [physical results](physical.md) for measured coverage. Board-level electrical conformance has not been measured. Retain the existing CRC instruction pending area and complete wire-protocol evidence.

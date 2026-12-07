@@ -9,7 +9,7 @@ Run `python3 make_golden.py` only when a model change is intentional, and review
 """
 import os, sys
 import models, protocols
-from cycle_v14 import CycleAdapter
+from cycle import CycleAdapter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GOLDEN = os.path.join(HERE, 'golden')

@@ -1,20 +1,46 @@
-# PIO-plus
+﻿# PIO-plus
 
-PIO-plus is a programmable 16-bit protocol engine for the Jane Street Tiny Tapeout competition. The executable specification includes banked and full-image execution, deterministic stalls and side-set, finite host FIFOs, sticky faults and UART overrun, and a register-level host model.
+## About
 
-- [Competition write-up and bring-up](SUBMISSION.md)
-- [ISA specification](ISA_V15_SPEC.md) and [integration rules](V15_INTEGRATION.md)
-- [Host register map](HOST_INTERFACE.md)
-- [RTL bring-up](rtl/README.md)
-- [Independent USB low-speed TX review](usb_review/README.md)
-- [Historical v14 README](README_V14.md), [instruction layout reference](ISA_REFERENCE.md), and [historical audit](REPORT.md)
+PIO-plus is a programmable I/O engine for the Jane Street Tiny Tapeout
+Protocol Emulator ASIC Competition. A host loads a program over SPI, then the
+engine drives and samples pins on its own. The chip has a 16-bit datapath,
+64 writable instruction words, TX and RX FIFOs, open-drain pin control and a
+programmable CRC unit.
 
-Run the behavioral regression with Python 3:
+The verified 8x4 IHP CMOS5L layout meets extracted timing at 60 MHz and passed
+LVS, functional gate simulation, and local and GitHub Tiny Tapeout precheck.
+[Passing GitHub run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
 
-    python run_audit.py
+![PIO-plus routed layout](artifacts/wire500-cap370/layout.png)
 
-The suite exercises the v14 baseline and v15 host-driven SPI, I²C NACK/retry, UART overrun, WS2812, and fixed-length USB low-speed TX. Use the independent USB checker from the usb_review directory with python verify.py. For USB, preload both packet words while stopped and check TX occupancy before RUN. Request graceful STOP and wait for the engine to return to idle before submitting another packet.
+## Repository map
 
-The verified IHP layout passes extracted timing, local Tiny Tapeout precheck,
-LVS and functional gate regression. See [physical results](rtl/PHYSICAL_RESULTS.md)
-for the build provenance and test scope.
+| Path | Contents |
+| --- | --- |
+| [`src/`](src/) | Synthesizable RTL and Tiny Tapeout configuration |
+| [`model/`](model/) | Python assembler, reference model and behavioral regression |
+| [`model/asm/`](model/asm/) | SPI, I2C, UART, WS2812 and CRC example programs |
+| [`rtl/`](rtl/) | Icarus runner and Verilog testbenches |
+| [`test/`](test/) | Tiny Tapeout gate-test entry point |
+| [`docs/`](docs/) | User documentation, signoff evidence and design history |
+| [`scripts/`](scripts/) | Local physical build and signoff helpers |
+| [`artifacts/wire500-cap370/`](artifacts/wire500-cap370/) | Verified layout, netlist, checksums and reports |
+
+## Start here
+
+- [Architecture, assembly and board bring-up](docs/submission.md)
+- [Instruction set](docs/isa.md) and [host register map](docs/host.md)
+- [RTL setup](docs/rtl.md) and [physical results](docs/physical.md)
+- [USB low-speed TX model review](model/usb_review/README.md)
+
+Run the behavioral regression with Python 3 and the RTL regression with
+Icarus Verilog installed:
+
+```sh
+python model/verify.py
+python rtl/run_rtl.py
+```
+
+The routed gate test covers SPI, I2C, I2C NACK, CRC and management behavior.
+UART, WS2812 and the USB low-speed transmit example have Python-model evidence.

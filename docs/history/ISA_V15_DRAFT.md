@@ -69,4 +69,4 @@ Follow-up: [UART overrun experiment](UART_OVERRUN_EXPERIMENT.md) verifies contin
 
 Follow-up: the [execution scope prototype](EXECUTION_SCOPE_PROTOTYPE.md) tests both execution modes and stopped-engine atomic switching. The earlier scope draft remains the specification proposal.
 
-The [consolidated v15 candidate specification](ISA_V15_SPEC.md) incorporates the experiment results and supersedes this earlier draft for rule review.
+The [consolidated v15 candidate specification](../isa.md) incorporates the experiment results and supersedes this earlier draft for rule review.

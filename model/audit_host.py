@@ -7,10 +7,10 @@ import unittest
 from audit_v14 import BIT, DIV
 from audit_uart_overrun import frames
 from host_fabric import PadClaim
-from host_v15 import (ACCESS_ERROR, APPLY, CONTROL, EVENTS, RESET, RUN, RX, RX_OVERRUN,
+from host import (ACCESS_ERROR, APPLY, CONTROL, EVENTS, RESET, RUN, RX, RX_OVERRUN,
                       STATUS, STOP, TX, HostRegisters)
-from pioplus_v14 import Cfg, apply_wrap, assemble
-from scoped_v15 import ScopedAdapter, ScopedFabric
+from isa import Cfg, apply_wrap, assemble
+from engine import ScopedAdapter, ScopedFabric
 
 
 def device(source, cfg=None, **options):

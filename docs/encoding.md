@@ -66,7 +66,7 @@ width up to 16 (the register simply stays narrow). Load `crcpoly` (reflected for
 | CRC-5/USB | 0x14 | 0x1F | 0x1F | 0x19 | yes, + 25 random messages |
 
 Not supported: CRC-32 (16-bit registers), non-reflected (MSB-first) CRCs, hardware bit-stuffing/NRZI.
-`asm/crc16.asm` is a demo, not a USB or Ethernet implementation.
+`model/asm/crc16.asm` is a demo, not a USB or Ethernet implementation.
 
 ## 6. Configuration (`Cfg`)
 `sideset_count, sideset_opt, side_pindir, sideset_base`, `in_base`, `out_base/out_count`, `set_base/set_count`,

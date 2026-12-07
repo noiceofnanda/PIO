@@ -2,10 +2,10 @@
 from pathlib import Path
 import unittest
 
-from cycle_v14 import CycleAdapter
+from cycle import CycleAdapter
 from host_fabric import HostFabric
 from models import I2CSlave
-from pioplus_v14 import apply_wrap, assemble, build_image
+from isa import apply_wrap, assemble, build_image
 from protocols import i2c_master
 
 ASM = Path(__file__).resolve().parent / 'asm'

@@ -3,8 +3,8 @@ import unittest
 
 from audit_encoding import decode_operand
 from host_fabric import FAULT_ABORT, FAULT_CONFLICT, FAULT_STALL, FAULT_WAIT, PadClaim
-from pioplus_v14 import Cfg
-from scoped_v15 import (ILLEGAL_INSTRUCTION, ScopedAdapter, ScopedFabric, assemble_scoped,
+from isa import Cfg
+from engine import (ILLEGAL_INSTRUCTION, ScopedAdapter, ScopedFabric, assemble_scoped,
                         valid_instruction)
 
 

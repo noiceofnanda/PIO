@@ -1,7 +1,7 @@
 """Final ISA tests: CRC unit, assembler directives, 64-word banking, reset registers."""
 import random, unittest
-from pioplus_v14 import Cfg, Engine, assemble, apply_wrap, build_image
-from cycle_v14 import CycleAdapter
+from isa import Cfg, Engine, assemble, apply_wrap, build_image
+from cycle import CycleAdapter
 import protocols
 
 def crc_ref(data, width, poly, init, refin, refout, xorout):

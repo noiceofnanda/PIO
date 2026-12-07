@@ -1,7 +1,7 @@
 """Canonical ISA encoding check with an independent operand table from ISA_REFERENCE.md."""
 import unittest
 
-from pioplus_v14 import Cfg, enc_line
+from isa import Cfg, enc_line
 
 
 def decode_operand(opcode, operand):

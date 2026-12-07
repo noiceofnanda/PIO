@@ -35,7 +35,7 @@ cancelled reads and writes, dirty-image rejection, and fault/reset behavior.
 The regression exercises both program depths with CRC enabled and disabled.
 The extended I2C program runs on the 64-word builds.
 
-Run `python run_audit.py` for the Python reference suite.
+Run `python model/verify.py` for the Python reference suite.
 
 | Program words | CRC | Generic Yosys cells |
 | --- | --- | ---: |
@@ -58,7 +58,7 @@ The verified candidate in `artifacts/wire500-cap370/` passes full Tiny Tapeout
 precheck, LVS, extracted timing, and functional gate simulation with IHP cell
 models. Functional simulation does not annotate routed delays. The manual
 `Package verified local GDS` workflow packages the saved files and runs
-precheck. See [PHYSICAL_RESULTS.md](PHYSICAL_RESULTS.md) for measured results
+precheck. See [Physical results](physical.md) for measured results
 and the distinction between the local artifact and a standard source build.
 
 

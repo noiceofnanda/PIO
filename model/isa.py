@@ -12,7 +12,7 @@ Differences from v0.7 (the previous canonical engine):
 
 Conventions (model): every pin write made in tick t is visible to everyone at the
 start of tick t+1.  Inputs are sampled at the start of a tick; synchronizer latency
-is modelled by cycle_v14.CycleAdapter, not here.
+is modelled by cycle.CycleAdapter, not here.
 This is a behavioural reference model, not RTL.
 """
 import re

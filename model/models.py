@@ -1,7 +1,7 @@
 """Bus/slave models and end-to-end runners used by the final regression tests (not RTL).
 Line and I2CSlave are copied unchanged from the legacy harness (run_tests.py) so that the
 final tests do not depend on the legacy engine."""
-from cycle_v14 import CycleAdapter
+from cycle import CycleAdapter
 from host_fabric import HostFabric
 import protocols
 

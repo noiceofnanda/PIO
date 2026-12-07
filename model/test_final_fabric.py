@@ -1,7 +1,7 @@
 """Final fabric tests: claim-derived reset levels, program-aware validation, uio push-pull across reset."""
 import os, unittest
-from pioplus_v14 import Cfg, assemble, apply_wrap
-from cycle_v14 import CycleAdapter
+from isa import Cfg, assemble, apply_wrap
+from cycle import CycleAdapter
 from host_fabric import HostFabric, PadClaim
 import protocols
 

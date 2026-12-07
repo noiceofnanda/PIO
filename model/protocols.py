@@ -2,7 +2,7 @@
 Pin map (logical): outputs 0..7 = uo[7:0], 8..15 = uio[7:0]; inputs 0..7 = ui[7:0], 8..15 = uio[7:0].
 """
 import os
-from pioplus_v14 import Cfg, assemble, apply_wrap, build_image
+from isa import Cfg, assemble, apply_wrap, build_image
 from host_fabric import PadClaim
 
 ASM_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'asm')

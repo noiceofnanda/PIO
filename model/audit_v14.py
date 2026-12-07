@@ -4,9 +4,9 @@ import random
 from collections import Counter
 from pathlib import Path
 
-from cycle_v14 import CycleAdapter
+from cycle import CycleAdapter
 from host_fabric import HostFabric, PadClaim
-from pioplus_v14 import Cfg, Engine, apply_wrap, assemble, dec_sd, enc_sd
+from isa import Cfg, Engine, apply_wrap, assemble, dec_sd, enc_sd
 
 HERE = Path(__file__).resolve().parent
 DIV = 8

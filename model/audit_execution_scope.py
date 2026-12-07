@@ -4,9 +4,9 @@ import unittest
 from audit_i2c_nack import NackSlave, assembled, transaction
 from host_fabric import PadClaim
 from models import run_i2c_read, run_spi_read
-from pioplus_v14 import Cfg, assemble
+from isa import Cfg, assemble
 from protocols import combined_64
-from scoped_v15 import BANK_BOUNDARY, ScopedAdapter, ScopedFabric
+from engine import BANK_BOUNDARY, ScopedAdapter, ScopedFabric
 
 
 def word(source, cfg, pc=0):

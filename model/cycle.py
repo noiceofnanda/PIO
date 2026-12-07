@@ -3,7 +3,7 @@ idle-PC watchdog, host-qualified transaction state and switch_program().
 CycleAdapter advances a PIO engine only on divider edges and synchronizes pad inputs.
 This is a software behavioral model, not an RTL simulator or electrical pad model.
 """
-from pioplus_v14 import Engine, Cfg, W, MASK
+from isa import Engine, Cfg, W, MASK
 
 class CycleAdapter:
     def __init__(self, words, cfg, clkdiv=1, fifo_depth=2, wait_timeout_ticks=None, stall_timeout_ticks=None, watch_low_mask=0, idle_pull_exempt=True, watchdog_policy="idle_pc", idle_pc=None):

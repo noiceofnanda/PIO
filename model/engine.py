@@ -3,9 +3,9 @@ import re
 from copy import copy
 from dataclasses import replace
 
-from cycle_v14 import CycleAdapter
+from cycle import CycleAdapter
 from host_fabric import FAULT_NAMES, HostFabric
-from pioplus_v14 import BANK, Engine, assemble, dec_sd
+from isa import BANK, Engine, assemble, dec_sd
 
 BANK_BOUNDARY = 0x10
 ILLEGAL_INSTRUCTION = 0x20

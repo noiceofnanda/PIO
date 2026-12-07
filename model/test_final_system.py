@@ -1,7 +1,7 @@
 """End-to-end regression: real programs through CycleAdapter + HostFabric with slave models.
 The SPI delay table is a CHARACTERIZATION of this model (testbench pipeline included), not a spec."""
 import os, unittest
-from cycle_v14 import CycleAdapter
+from cycle import CycleAdapter
 from host_fabric import HostFabric, FAULT_WAIT, FAULT_STALL
 import models, protocols, make_golden
 

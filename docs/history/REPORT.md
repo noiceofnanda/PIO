@@ -1,4 +1,4 @@
-> Historical v14 audit. For the current model and verification entry points, see [the v15 README](README.md).
+> Historical v14 audit. For the current model and verification entry points, see [the v15 README](../../README.md).
 
 # PIO-plus v14 ISA audit
 

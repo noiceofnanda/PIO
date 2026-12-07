@@ -1,6 +1,6 @@
-# v15 host register interface
+# Host register interface
 
-The reference is host_v15.py, a one-engine, transaction-level model over ScopedFabric. It models management SPI byte decoding, snapshot and commit boundaries. Physical SPI signaling and CDC are RTL work. The protocol designs continue to use the v15 instruction encodings.
+The reference is model/host.py, a one-engine, transaction-level model over ScopedFabric. It models management SPI byte decoding, snapshot and commit boundaries. The RTL implements the physical SPI transport and synchronizes the management inputs. The protocol designs continue to use the v15 instruction encodings.
 
 ## Transport and pins
 
@@ -31,7 +31,7 @@ An SPI transaction is one command byte followed by one 16-bit data word, MSB fir
 | 0x18–0x1D | R/W shadow | Exclusive claim, open-drain claim, UO idle value, safe UIO OE, safe UIO value, reset UIO OE, respectively |
 | 0x40–0x7F | R/W stopped | Program words 0–63; only 0x40–0x5F exists for a physical 32-word device |
 
-Configuration staging and program writes require stopped execution. Program writes edit the single live store and set PROGRAM_DIRTY. APPLY commits a validated shadow configuration, clears dirty and resets datapath/FIFOs. Failed APPLY retains the edited image and previous configuration. RUN while dirty or while STOP is pending sets ACCESS_ERROR. A successful APPLY also clears RX_OVERRUN. RESET keeps the store, dirty state and fault history, clears datapath/FIFOs and overrun, and stays stopped. STOP waits for idle PC with delay zero. ABORT stops immediately. IRQ is polled and excludes RX_OVERRUN. See [integration contract](V15_INTEGRATION.md).
+Configuration staging and program writes require stopped execution. Program writes edit the single live store and set PROGRAM_DIRTY. APPLY commits a validated shadow configuration, clears dirty and resets datapath/FIFOs. Failed APPLY retains the edited image and previous configuration. RUN while dirty or while STOP is pending sets ACCESS_ERROR. A successful APPLY also clears RX_OVERRUN. RESET keeps the store, dirty state and fault history, clears datapath/FIFOs and overrun, and stays stopped. STOP waits for idle PC with delay zero. ABORT stops immediately. IRQ is polled and excludes RX_OVERRUN. See [integration contract](integration.md).
 
 ## FIFO and event ordering
 
@@ -41,4 +41,4 @@ An RX read reserves its head word at command decode. An empty or invalid read re
 
 ACCESS_ERROR also reports unsupported access or rejected writes. It is sticky until W1C. The host can clear it and retry after checking FIFO or engine status. A new engine fault or overrun event wins over a same-cycle W1C. RX_OVERRUN reports a dropped PUSH NOBLOCK record and does not disable execution.
 
-Run python audit_host_v15.py. The tests cover cancellation and snapshots, atomic program load, UART recovery and event ordering, and 30,000 host/engine cycles against a separate queue model at seeds 15, 20261218, and 20270118.
+Run python audit_model/host.py. The tests cover cancellation and snapshots, atomic program load, UART recovery and event ordering, and 30,000 host/engine cycles against a separate queue model at seeds 15, 20261218, and 20270118.
