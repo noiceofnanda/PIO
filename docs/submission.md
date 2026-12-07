@@ -1,4 +1,4 @@
-# PIO-plus competition write-up
+# PIO-plus
 
 PIO-plus is a programmable digital protocol engine for Tiny Tapeout's IHP
 CMOS5L shuttle. A host uploads 16-bit instructions over management SPI.
