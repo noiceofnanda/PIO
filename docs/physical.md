@@ -13,6 +13,15 @@ the checkpoint repairs. The GitHub packaging workflow passed both artifact
 checksum checks and Tiny Tapeout precheck. Its precheck job took 51 minutes
 28 seconds. [Passing workflow run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149).
 
+The fast-corner fanout report contains 150 flags against a limit of eight.
+147 are clock-buffer outputs. The other three are buffer outputs `_15413_/X`
+(14 loads), `_13443_/X` (9) and `fanout778/X` (9). They are still listed as
+fanout violations even though capacitance and slew pass. OpenSTA reported
+116 unannotated drivers, all named `clkload*` in the raw list, and zero
+partially unannotated drivers. LibreLane's filtering left zero entries.
+The raw [fanout report](../artifacts/wire500-cap370/fast-fanout.rpt) and
+[annotation filter log](../artifacts/wire500-cap370/fast-annotation.log) are archived.
+
 The precheck on the earlier NOR4 GDS ended with SIGHUP and produced no
 final result. Its log is `/home/noice/pio-asic/fetch-onehot/nor4-precheck.log`.
 The signal alone does not establish the interruption's cause.

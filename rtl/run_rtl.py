@@ -12,12 +12,21 @@ from audit_host import write
 from audit_i2c_nack import NackSlave, TX, assembled
 from audit_protocol_host import load, drain
 from host import CONTROL, RUN
+from host_fabric import PadClaim
+from isa import Cfg, apply_wrap, assemble
 from models import SpiSlaveMode0
 from protocols import spi_master
 
 
-def fixture(path, i2c, nack=None):
-    if i2c:
+def fixture(path, i2c=False, nack=None, uart=False):
+    if uart:
+        cfg = Cfg(out_shift_right=True)
+        source = (ROOT / 'model/asm/uart_tx.asm').read_text(encoding='ascii')
+        image, labels, _ = assemble(source, cfg)
+        host = load(image, apply_wrap(cfg, labels), PadClaim(exclusive=1, idle_value=1))
+        payload, expected = [0xA5, 0x32], []
+        slave = None
+    elif i2c:
         cfg, claim, image, _ = assembled()
         host = load(image, cfg, claim, full=True, watchdog=2880)
         payload = TX
@@ -49,8 +58,20 @@ def fixture(path, i2c, nack=None):
         trace.append((miso, levels, uo, values, oe))
         if i2c:
             slave.step(levels & 1, levels >> 1 & 1)
-        else:
+        elif slave is not None:
             miso = slave.step(cycle, uo & 1, uo >> 1 & 1)
+    if uart:
+        # Independent 8N1 framing check; the trace itself is compared in Verilog.
+        pins = [sample[2] & 1 for sample in trace]
+        cursor = 0
+        for byte in payload:
+            start = pins.index(0, cursor)
+            bits = [0, *((byte >> bit) & 1 for bit in range(8)), 1]
+            end = start + 12 * len(bits)
+            assert pins[start:end] == [bit for bit in bits for _ in range(12)]
+            assert all(pins[cursor:start])
+            cursor = end
+        assert all(pins[cursor:])
     assert drain(host) == expected
     with path.open("w", encoding="ascii") as output:
         print(len(registers), len(trace), len(expected), file=output)
@@ -66,6 +87,7 @@ def run(netlist=None, cell_models=()):
     with TemporaryDirectory(prefix="pio-rtl-") as directory:
         work = Path(directory)
         fixture(work / "spi.txt", i2c=False)
+        fixture(work / "uart_tx.txt", uart=True)
         fixture(work / "i2c.txt", i2c=True)
         fixture(work / "i2c_nack.txt", i2c=True, nack="addr:A0")
         sources = sorted((ROOT / "src").glob("*.v"))

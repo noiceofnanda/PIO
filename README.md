@@ -42,5 +42,6 @@ python model/verify.py
 python rtl/run_rtl.py
 ```
 
-The routed gate test covers SPI, I2C, I2C NACK, CRC and management behavior.
-UART, WS2812 and the USB low-speed transmit example have Python-model evidence.
+The routed gate test covers UART TX, SPI, I2C, I2C NACK, CRC and management
+behavior. UART RX overrun, WS2812 and the USB low-speed transmit example have
+Python-model evidence.

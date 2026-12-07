@@ -159,6 +159,7 @@ module tb_tt;
     reg [15:0] ignored;
     initial begin
         protocol("spi.txt");
+        protocol("uart_tx.txt");
         if (ADDR_WIDTH == 6) begin
             protocol("i2c.txt");
             protocol("i2c_nack.txt");
