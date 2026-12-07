@@ -220,6 +220,10 @@ module tb_tt;
         if (ADDR_WIDTH == 6) begin
             protocol("i2c.txt");
             protocol("i2c_nack.txt");
+            if (ENABLE_CRC) begin
+                protocol("usb_token.txt");
+                protocol("usb_data0.txt");
+            end
         end
         if (ENABLE_CRC) crc_packet();
         power_reset();

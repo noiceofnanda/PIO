@@ -17,6 +17,7 @@ from host_fabric import PadClaim
 from isa import Cfg, apply_wrap, assemble
 from models import SpiSlaveMode0
 from protocols import spi_master
+from usb_review import verify as usb
 
 
 def configuration_writes(image, host):
@@ -38,8 +39,17 @@ def uart_rx_config(path):
             print(f'{address:x} {word:x}', file=output)
 
 
-def fixture(path, i2c=False, nack=None, uart=False):
-    if uart:
+def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None):
+    if usb_raw is not None:
+        image = [int(line, 16) for line in
+                 (ROOT / 'model/usb_review/usb_ls_tx.hex').read_text().splitlines()]
+        assert image == usb.assemble()[0]
+        cfg = Cfg(mem_words=64, wrap_top=63, set_base=8, set_count=2,
+                  out_base=8, out_count=2, out_shift_right=True)
+        host = load(image, cfg, PadClaim(exclusive=0x300), divider=2, full=True)
+        payload, expected = usb.words(usb_raw), []
+        slave = None
+    elif uart:
         cfg = Cfg(out_shift_right=True)
         source = (ROOT / 'model/asm/uart_tx.asm').read_text(encoding='ascii')
         image, labels, _ = assemble(source, cfg)
@@ -66,7 +76,7 @@ def fixture(path, i2c=False, nack=None, uart=False):
     write(host, CONTROL, RUN)
     trace = []
     miso = 0
-    for cycle in range(4000 if i2c else 400):
+    for cycle in range(4000 if i2c else 1800 if usb_raw is not None else 400):
         if i2c:
             ext = (int(slave.sda_low) << 8) | (int(slave.scl_low) << 9)
         else:
@@ -78,6 +88,14 @@ def fixture(path, i2c=False, nack=None, uart=False):
             slave.step(levels & 1, levels >> 1 & 1)
         elif slave is not None:
             miso = slave.step(cycle, uo & 1, uo >> 1 & 1)
+    if usb_raw is not None:
+        driven = [value & 3 if oe & 3 else None for _, _, _, value, oe in trace]
+        start = next(i for i, level in enumerate(driven) if level is not None)
+        expected_wire = [level for level in usb.expected(usb_raw) for _ in range(2)]
+        assert all(oe & 3 in (0, 3) for _, _, _, _, oe in trace)
+        assert driven[start:start + len(expected_wire)] == expected_wire
+        tail = driven[start + len(expected_wire):]
+        assert tail and all(level is None for level in tail)
     if uart:
         # Independent 8N1 framing check; the trace itself is compared in Verilog.
         pins = [sample[2] & 1 for sample in trace]
@@ -109,6 +127,8 @@ def run(netlist=None, cell_models=()):
         uart_rx_config(work / "uart_rx.txt")
         fixture(work / "i2c.txt", i2c=True)
         fixture(work / "i2c_nack.txt", i2c=True, nack="addr:A0")
+        fixture(work / "usb_token.txt", usb_raw=usb.packet(0x69, 0x1000))
+        fixture(work / "usb_data0.txt", usb_raw=usb.packet(0xC3, 0))
         sources = sorted((ROOT / "src").glob("*.v"))
         exe = work / "sim.vvp"
         if netlist:

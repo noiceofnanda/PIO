@@ -61,9 +61,13 @@ The UART TX test loads the assembly program over management SPI and checks two
 levels, LSB-first data, and 12 clock cycles per bit. The UART RX test sends
 three frames into the two-word RX FIFO, verifies the first two arrive in
 order, checks the sticky overrun bit, clears it, and receives another frame.
-The USB checker covers selected
-transmit packets in the model. Its results do
-not establish RTL USB TX coverage or USB electrical compliance. The gate
+Two USB low-speed TX examples (IN token and zero-length DATA0) passed on RTL
+and the signed-off routed netlist. The test loads the program over management
+SPI and checks both data pins and their enables cycle by cycle against an
+independently checked NRZI and end-of-packet waveform. Neither vector requires
+a stuffed bit. Stuffing coverage comes from the independent model suite.
+The program requires a 64-word image and uses the CRC register as scratch
+state. This is digital transmit verification. The gate
 regression and static timing analysis address different aspects of the final
 netlist. Pin timing on a physical board remains to be measured.
 
