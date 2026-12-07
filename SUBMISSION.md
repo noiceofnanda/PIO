@@ -66,8 +66,10 @@ The verified GDS, LEF, routed netlist and SHA-256 manifest are under
 `artifacts/wire500-cap370/`. The custom GDS GitHub workflow checks and packages
 those exact files. The standard RTL workflow builds from `src/config.json`.
 The exact local layout depends on documented LibreLane/OpenROAD checkpoint
-repairs. See [physical results](rtl/PHYSICAL_RESULTS.md) for the pinned flow,
-buffer changes and evidence. [GitHub packaging run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
+repairs. The GitHub custom GDS workflow passed packaging, checksum verification
+and Tiny Tapeout precheck. See [physical results](rtl/PHYSICAL_RESULTS.md) for
+the pinned flow, buffer changes and local evidence.
+[Passing GitHub run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
 
 ## AI disclosure
 

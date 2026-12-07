@@ -9,7 +9,9 @@ slack, respectively. Capacitance, slew, router DRC, antenna and disconnected
 pin counts are zero. The manual `Package verified local GDS` workflow checks
 the artifact hashes and packages the saved GDS, LEF and gate netlist. The
 standard source-build workflow uses `src/config.json` and does not replay
-the checkpoint repairs. The packaging workflow has not run on GitHub yet.
+the checkpoint repairs. The GitHub packaging workflow passed both artifact
+checksum checks and Tiny Tapeout precheck. Its precheck job took 51 minutes
+28 seconds. [Passing workflow run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149).
 
 The precheck on the earlier NOR4 GDS ended with SIGHUP and produced no
 final result. Its log is `/home/noice/pio-asic/fetch-onehot/nor4-precheck.log`.
