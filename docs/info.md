@@ -1,4 +1,4 @@
-# PIO-plus v15
+# PIO-plus
 
 PIO-plus runs reloadable, cycle-timed programs for digital protocols. An
 external controller loads instructions and configuration over mode-0 SPI
