@@ -12,6 +12,8 @@ The verified 8x4 IHP CMOS5L layout meets extracted timing at 60 MHz and passed
 LVS, functional gate simulation, and local and GitHub Tiny Tapeout precheck.
 [Passing GitHub run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
 
+[Project showcase and 3D layout](https://noise-of-nanda.github.io/pio-plus/)
+
 ![PIO-plus routed layout](artifacts/wire500-cap370/layout.png)
 
 ## Repository map

@@ -1,0 +1,21 @@
+:root{color-scheme:dark;--paper:#eef2f5;--muted:#a9b7c8;--line:#293846;--mint:#9af3d9;--bg:#101820}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--paper);font:1rem/1.65 system-ui,sans-serif}
+a{color:var(--mint);text-underline-offset:.25em}
+a:focus-visible{outline:2px solid var(--mint);outline-offset:5px}
+header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(1rem,5vw,4rem)}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.15rem;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:clamp(.65rem,4vw,2rem)}
+nav a,.brand{text-decoration:none;color:var(--paper)}
+.brand{font:700 1.65rem ui-monospace,monospace}.brand span{color:var(--mint)}
+section{padding-block:clamp(2rem,6vw,4rem);border-bottom:1px solid var(--line)}
+.hero{padding-top:clamp(3rem,9vw,7rem)}
+.eyebrow{color:var(--mint);font:.9rem ui-monospace,monospace;letter-spacing:.12em}
+h1,h2,p{margin-top:0}h1{font-size:clamp(4rem,13vw,9rem);letter-spacing:-.08em;line-height:1;margin-bottom:1rem}h2{font-size:clamp(1.8rem,4vw,2.85rem);letter-spacing:-.045em;line-height:1.2;margin-bottom:1rem}
+p{max-width:68ch}.lead{font-size:clamp(1.15rem,3vw,1.55rem);color:var(--muted);margin-bottom:1.6rem}
+.button,.secondary{display:inline-block;padding:.65rem .95rem;margin:.15rem .4rem .15rem 0;border-radius:.25rem}.button{color:#0c2420;background:var(--mint);text-decoration:none;font-weight:750}.secondary{border:1px solid var(--line);color:var(--paper)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}.section-head p,.note,dt{color:var(--muted)}
+figure{margin:0 0 1rem;border:1px solid var(--line);background:#080d12}img{display:block;width:100%;height:auto}.note{margin:.65rem 0 0}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 1.3rem;border:1px solid var(--line)}dl div{padding:.8rem 1rem;border:1px solid var(--line)}dt{font-size:.9rem}dd{margin:0;color:var(--mint);font:700 clamp(1.2rem,3vw,1.75rem) ui-monospace,monospace}footer{padding-block:1.5rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
