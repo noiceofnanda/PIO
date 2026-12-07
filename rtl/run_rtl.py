@@ -11,11 +11,31 @@ sys.path.insert(0, str(ROOT / "model"))
 from audit_host import write
 from audit_i2c_nack import NackSlave, TX, assembled
 from audit_protocol_host import load, drain
+from audit_v14 import DIV, BIT
 from host import CONTROL, RUN
 from host_fabric import PadClaim
 from isa import Cfg, apply_wrap, assemble
 from models import SpiSlaveMode0
 from protocols import spi_master
+
+
+def configuration_writes(image, host):
+    registers = [(0x40 + i, word) for i, word in enumerate(image)]
+    registers.extend((addr, host._read(addr)) for addr in (*range(8, 11), *range(16, 30)))
+    registers.append((0, 16))
+    return registers
+
+
+def uart_rx_config(path):
+    cfg = Cfg(in_shift_right=True, out_shift_right=True)
+    source = (ROOT / 'model/asm/uart_rx.asm').read_text(encoding='ascii')
+    image, labels, _ = assemble(source.replace('push block', 'push noblock'), cfg)
+    host = load(image, apply_wrap(cfg, labels), PadClaim(), divider=DIV)
+    registers = configuration_writes(image, host)
+    with path.open('w', encoding='ascii') as output:
+        print(len(registers), BIT, file=output)
+        for address, word in registers:
+            print(f'{address:x} {word:x}', file=output)
 
 
 def fixture(path, i2c=False, nack=None, uart=False):
@@ -38,9 +58,7 @@ def fixture(path, i2c=False, nack=None, uart=False):
         payload = [0x8F00]
         slave = SpiSlaveMode0(0xA7)
         expected = [0xA7]
-    registers = [(0x40 + i, word) for i, word in enumerate(image)]
-    registers.extend((addr, host._read(addr)) for addr in (*range(8, 11), *range(16, 30)))
-    registers.append((0, 16))
+    registers = configuration_writes(image, host)
     for word in payload:
         write(host, 4, word)
         registers.append((4, word))
@@ -88,6 +106,7 @@ def run(netlist=None, cell_models=()):
         work = Path(directory)
         fixture(work / "spi.txt", i2c=False)
         fixture(work / "uart_tx.txt", uart=True)
+        uart_rx_config(work / "uart_rx.txt")
         fixture(work / "i2c.txt", i2c=True)
         fixture(work / "i2c_nack.txt", i2c=True, nack="addr:A0")
         sources = sorted((ROOT / "src").glob("*.v"))

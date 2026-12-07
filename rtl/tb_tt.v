@@ -125,6 +125,62 @@ module tb_tt;
         end
     endtask
 
+    task uart_send;
+        input [7:0] data;
+        input integer bit_cycles;
+        reg [9:0] frame;
+        integer i;
+        begin
+            frame={1'b1,data,1'b0};
+            for (i=0; i<10; i=i+1) begin
+                ui[0]=frame[i];
+                repeat (bit_cycles) @(negedge clk);
+            end
+        end
+    endtask
+
+    task uart_rx_overrun;
+        integer file_handle, count, bit_cycles, fields, i;
+        reg [6:0] address;
+        reg [15:0] word;
+        begin
+            power_reset();
+            ui[0]=1;
+            file_handle=$fopen("uart_rx.txt","r");
+            if (!file_handle) $fatal(1,"cannot open UART RX configuration");
+            fields=$fscanf(file_handle,"%d %d",count,bit_cycles);
+            if (fields != 2 || bit_cycles <= 0) $fatal(1,"UART RX configuration header");
+            for (i=0; i<count; i=i+1) begin
+                fields=$fscanf(file_handle,"%h %h",address,word);
+                if (fields != 2) $fatal(1,"UART RX configuration entry");
+                write_reg(address,word);
+            end
+            $fclose(file_handle);
+            expect_read(7,0,16'hffff);
+            write_reg(0,1);
+            repeat (bit_cycles) @(negedge clk);
+            uart_send(8'h31,bit_cycles);
+            uart_send(8'h32,bit_cycles);
+            uart_send(8'h33,bit_cycles);
+            repeat (bit_cycles) @(negedge clk);
+            expect_read(6,16'h0200,16'hffff);
+            expect_read(7,16'h0001,16'hffff);
+            expect_read(5,16'h0031,16'hffff);
+            expect_read(5,16'h0032,16'hffff);
+            expect_read(6,0,16'hffff);
+            expect_read(7,16'h0001,16'hffff);
+            write_reg(7,1);
+            expect_read(7,0,16'hffff);
+            uart_send(8'ha5,bit_cycles);
+            repeat (bit_cycles) @(negedge clk);
+            expect_read(6,16'h0100,16'hffff);
+            expect_read(5,16'h00a5,16'hffff);
+            expect_read(7,0,16'hffff);
+            expect_read(2,0,16'hffff);
+            $display("PASS UART RX overrun, FIFO order, sticky clear and recovery");
+        end
+    endtask
+
     task crc_packet;
         integer i;
         begin
@@ -160,6 +216,7 @@ module tb_tt;
     initial begin
         protocol("spi.txt");
         protocol("uart_tx.txt");
+        uart_rx_overrun();
         if (ADDR_WIDTH == 6) begin
             protocol("i2c.txt");
             protocol("i2c_nack.txt");
