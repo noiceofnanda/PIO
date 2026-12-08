@@ -21,6 +21,13 @@ chip select, clock and MOSI. The protocol SPI outputs are `uo[0]` (CS),
 `uo[1]` (SCK) and `uo[2]` (MOSI). In the second part, `ui[0]` is PS/2 data
 and `ui[1]` is PS/2 clock. `uo[7]` carries management SPI readback.
 
+These two views are cropped from the same RTL simulation. Each has its own
+time origin. The interval between them includes the management SPI reload.
+
+![SPI transaction before the program reload](switch-spi.png)
+
+![PS/2 frames after the reload with reset held high](switch-ps2.png)
+
 ## Receiver program
 
 This 22-word program was added after the PIO-plus layout was signed off. It

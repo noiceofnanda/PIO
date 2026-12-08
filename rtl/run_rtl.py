@@ -140,7 +140,11 @@ def run(netlist=None, cell_models=(), sdf=None, demo_args=()):
         ps2_rx_config(work / "ps2_rx.txt")
         fixture(work / "i2c.txt", i2c=True)
         fixture(work / "i2c_nack.txt", i2c=True, nack="addr:A0")
-        fixture(work / "usb_token.txt", usb_raw=usb.packet(0x69, 0x1000))
+        # IN token for address 63, endpoint 0. The six address ones force stuffing.
+        field = 0x03F
+        stuffed_token = usb.packet(0x69, field | (usb.crc5_token(field) << 11))
+        assert len(usb.expected(stuffed_token)) == (32 + 1 + 3) * 20
+        fixture(work / "usb_stuffed_token.txt", usb_raw=stuffed_token)
         fixture(work / "usb_data0.txt", usb_raw=usb.packet(0xC3, 0))
         sources = sorted((ROOT / "src").glob("*.v"))
         exe = work / "sim.vvp"
@@ -157,7 +161,8 @@ def run(netlist=None, cell_models=(), sdf=None, demo_args=()):
                         str(ROOT / "src/pio_pc_next.v"), str(ROOT / "rtl/tb_pc_next.v")],
                        cwd=work, check=True)
         subprocess.run(["vvp", str(exe)], cwd=work, check=True)
-        configs = ((6, 1),) if '+switch_demo' in demo_args else ((6, 1), (6, 0), (5, 1), (5, 0))
+        configs = ((6, 1),) if {'+switch_demo', '+usb_only'}.intersection(demo_args) else (
+            (6, 1), (6, 0), (5, 1), (5, 0))
         for width, crc in configs:
             subprocess.run(["iverilog", "-g2012", "-s", "tb_tt",
                             f"-Ptb_tt.ADDR_WIDTH={width}", f"-Ptb_tt.ENABLE_CRC={crc}",
@@ -173,6 +178,7 @@ if __name__ == "__main__":
     demos = parser.add_mutually_exclusive_group()
     demos.add_argument("--ps2-only", action="store_true", help="run the PS/2 fixture only")
     demos.add_argument("--switch-demo", action="store_true", help="run SPI, then reload PS/2 without reset")
+    demos.add_argument("--usb-only", action="store_true", help="run the low-speed USB TX fixtures")
     parser.add_argument("--waveform", type=lambda path: Path(path).resolve(), help="save switch demo as VCD")
     parser.add_argument("cell_models", nargs="*", type=lambda path: Path(path).resolve())
     args = parser.parse_args()
@@ -180,7 +186,9 @@ if __name__ == "__main__":
         parser.error('--sdf requires --netlist and an existing SDF file')
     if args.waveform and not args.switch_demo:
         parser.error('--waveform requires --switch-demo')
-    demo_args = ['+switch_demo'] if args.switch_demo else ['+ps2_only'] if args.ps2_only else []
+    demo_args = [flag for enabled, flag in ((args.switch_demo, '+switch_demo'),
+                                           (args.ps2_only, '+ps2_only'),
+                                           (args.usb_only, '+usb_only')) if enabled]
     if args.waveform:
         demo_args.append(f'+waveform={args.waveform}')
     run(args.netlist, args.cell_models, args.sdf, demo_args)

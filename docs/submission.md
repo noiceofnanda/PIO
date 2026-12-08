@@ -66,11 +66,13 @@ The UART TX test loads the assembly program over management SPI and checks two
 levels, LSB-first data, and 12 clock cycles per bit. The UART RX test sends
 three frames into the two-word RX FIFO, verifies the first two arrive in
 order, checks the sticky overrun bit, clears it, and receives another frame.
-Two USB low-speed TX examples (IN token and zero-length DATA0) passed on RTL
-and the signed-off routed netlist. The test loads the program over management
-SPI and checks both data pins and their enables cycle by cycle against an
-independently checked NRZI and end-of-packet waveform. Neither vector requires
-a stuffed bit. Stuffing coverage comes from the independent model suite.
+Two USB low-speed TX examples passed on RTL and the signed-off routed netlist.
+The IN token for address 63, endpoint 0 requires exactly one stuffed bit.
+The zero-length DATA0 packet exercises a frame without stuffing. The test
+loads the program over management SPI and compares both data pins and their
+enables cycle by cycle with the independent NRZI, stuffing and end-of-packet
+reference. Run `python rtl/run_rtl.py --usb-only` for the focused RTL replay.
+[Routed USB test log](../artifacts/wire500-cap370/usb-stuffing-gate.log)
 The program requires a 64-word image and uses the CRC register as scratch
 state. This is digital transmit verification. The gate
 regression and static timing analysis address different aspects of the final

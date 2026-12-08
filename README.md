@@ -46,5 +46,6 @@ python rtl/run_rtl.py
 ```
 
 The routed gate test covers UART TX and RX overrun recovery, SPI, I2C, I2C
-NACK, CRC, management behavior and two USB low-speed transmit packets.
-WS2812 and USB bit-stuffing coverage are at Python-model level.
+NACK, CRC, management behavior and two USB low-speed transmit packets,
+including an IN token that requires bit stuffing. WS2812 coverage is at
+Python-model level.

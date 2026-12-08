@@ -241,6 +241,13 @@ module tb_tt;
         end
     endtask
 
+    task usb_tx;
+        begin
+            protocol("usb_stuffed_token.txt");
+            protocol("usb_data0.txt");
+        end
+    endtask
+
     task crc_packet;
         integer i;
         begin
@@ -290,6 +297,10 @@ module tb_tt;
             ps2_rx(1);
             $finish;
         end
+        if ($test$plusargs("usb_only")) begin
+            usb_tx();
+            $finish;
+        end
         protocol("spi.txt");
         protocol("uart_tx.txt");
         uart_rx_overrun();
@@ -297,10 +308,7 @@ module tb_tt;
         if (ADDR_WIDTH == 6) begin
             protocol("i2c.txt");
             protocol("i2c_nack.txt");
-            if (ENABLE_CRC) begin
-                protocol("usb_token.txt");
-                protocol("usb_data0.txt");
-            end
+            if (ENABLE_CRC) usb_tx();
         end
         if (ENABLE_CRC) crc_packet();
         power_reset();
