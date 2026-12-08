@@ -131,7 +131,7 @@ def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None):
             print(f"{value:x}", file=output)
 
 
-def run(netlist=None, cell_models=(), sdf=None, ps2_only=False):
+def run(netlist=None, cell_models=(), sdf=None, demo_args=()):
     with TemporaryDirectory(prefix="pio-rtl-") as directory:
         work = Path(directory)
         fixture(work / "spi.txt", i2c=False)
@@ -151,32 +151,38 @@ def run(netlist=None, cell_models=(), sdf=None, ps2_only=False):
                             *map(str, cell_models), str(ROOT / "rtl/tb_tt.v")],
                            cwd=work, check=True)
             annotation = ['-sdf-warn', f'+sdf={sdf}'] if sdf else []
-            if ps2_only:
-                annotation.append('+ps2_only')
-            subprocess.run(["vvp", str(exe), *annotation], cwd=work, check=True)
+            subprocess.run(["vvp", str(exe), *annotation, *demo_args], cwd=work, check=True)
             return
         subprocess.run(["iverilog", "-g2012", "-s", "tb_pc_next", "-o", str(exe),
                         str(ROOT / "src/pio_pc_next.v"), str(ROOT / "rtl/tb_pc_next.v")],
                        cwd=work, check=True)
         subprocess.run(["vvp", str(exe)], cwd=work, check=True)
-        for width, crc in ((6, 1), (6, 0), (5, 1), (5, 0)):
+        configs = ((6, 1),) if '+switch_demo' in demo_args else ((6, 1), (6, 0), (5, 1), (5, 0))
+        for width, crc in configs:
             subprocess.run(["iverilog", "-g2012", "-s", "tb_tt",
                             f"-Ptb_tt.ADDR_WIDTH={width}", f"-Ptb_tt.ENABLE_CRC={crc}",
                             "-o", str(exe), *map(str, sources), str(ROOT / "rtl/tb_tt.v")],
                            cwd=work, check=True)
-            subprocess.run(["vvp", str(exe), *(['+ps2_only'] if ps2_only else [])],
-                           cwd=work, check=True)
+            subprocess.run(["vvp", str(exe), *demo_args], cwd=work, check=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--netlist", type=lambda path: Path(path).resolve())
     parser.add_argument("--sdf", type=lambda path: Path(path).resolve())
-    parser.add_argument("--ps2-only", action="store_true", help="run the PS/2 fixture only")
+    demos = parser.add_mutually_exclusive_group()
+    demos.add_argument("--ps2-only", action="store_true", help="run the PS/2 fixture only")
+    demos.add_argument("--switch-demo", action="store_true", help="run SPI, then reload PS/2 without reset")
+    parser.add_argument("--waveform", type=lambda path: Path(path).resolve(), help="save switch demo as VCD")
     parser.add_argument("cell_models", nargs="*", type=lambda path: Path(path).resolve())
     args = parser.parse_args()
     if args.sdf and (not args.netlist or not args.sdf.is_file()):
         parser.error('--sdf requires --netlist and an existing SDF file')
-    run(args.netlist, args.cell_models, args.sdf, args.ps2_only)
+    if args.waveform and not args.switch_demo:
+        parser.error('--waveform requires --switch-demo')
+    demo_args = ['+switch_demo'] if args.switch_demo else ['+ps2_only'] if args.ps2_only else []
+    if args.waveform:
+        demo_args.append(f'+waveform={args.waveform}')
+    run(args.netlist, args.cell_models, args.sdf, demo_args)
 
 

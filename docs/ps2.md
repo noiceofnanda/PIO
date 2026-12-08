@@ -1,5 +1,28 @@
 # PS/2 receive demo
 
+## Replay a protocol switch
+
+From the repository root, run:
+
+```sh
+python rtl/run_rtl.py --switch-demo --waveform ../pio-plus-switch.vcd
+```
+
+The test powers on once, loads the SPI program over management SPI, checks
+the SPI transaction and received `0xA7`, and requests a graceful stop. It
+then writes and applies the PS/2 program through the same management port
+without asserting reset. The final success line is
+`PASS SPI to PS/2 reload without reset`. Add `--netlist` and the cell model
+arguments from the [RTL guide](rtl.md) to replay it on the routed netlist.
+
+Open the optional VCD in a waveform viewer. `rst_n` stays high after the
+initial reset. `ui[5]`, `ui[6]` and `ui[7]` carry management SPI
+chip select, clock and MOSI. The protocol SPI outputs are `uo[0]` (CS),
+`uo[1]` (SCK) and `uo[2]` (MOSI). In the second part, `ui[0]` is PS/2 data
+and `ui[1]` is PS/2 clock. `uo[7]` carries management SPI readback.
+
+## Receiver program
+
 This 22-word program was added after the PIO-plus layout was signed off. It
 fits one 32-word bank and uses neither the CRC unit nor bidirectional drivers.
 It accepts device-to-host frames on UI0 (data) and UI1 (clock), and returns

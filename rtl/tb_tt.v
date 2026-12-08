@@ -208,11 +208,12 @@ module tb_tt;
     endtask
 
     task ps2_rx;
+        input reset_first;
         integer file_handle, count, fields, i;
         reg [6:0] address;
         reg [15:0] word;
         begin
-            power_reset();
+            if (reset_first) power_reset();
             ui[1:0]=2'b11;
             file_handle=$fopen("ps2_rx.txt","r");
             if (!file_handle) $fatal(1,"cannot open PS/2 configuration");
@@ -272,15 +273,27 @@ module tb_tt;
     endtask
 
     reg [15:0] ignored;
+    string waveform_path;
     initial begin
+        if ($value$plusargs("waveform=%s", waveform_path)) begin
+            $dumpfile(waveform_path);
+            $dumpvars(1, tb_tt);
+        end
+        if ($test$plusargs("switch_demo")) begin
+            protocol("spi.txt");
+            // protocol() has checked graceful STOP and drained the SPI result.
+            ps2_rx(0);
+            $display("PASS SPI to PS/2 reload without reset");
+            $finish;
+        end
         if ($test$plusargs("ps2_only")) begin
-            ps2_rx();
+            ps2_rx(1);
             $finish;
         end
         protocol("spi.txt");
         protocol("uart_tx.txt");
         uart_rx_overrun();
-        ps2_rx();
+        ps2_rx(1);
         if (ADDR_WIDTH == 6) begin
             protocol("i2c.txt");
             protocol("i2c_nack.txt");
