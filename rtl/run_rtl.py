@@ -39,6 +39,18 @@ def uart_rx_config(path):
             print(f'{address:x} {word:x}', file=output)
 
 
+def ps2_rx_config(path):
+    cfg = Cfg(in_shift_right=True, out_shift_right=True)
+    source = (ROOT / 'model/asm/ps2_rx.asm').read_text(encoding='ascii')
+    image, labels, _ = assemble(source, cfg)
+    host = load(image, apply_wrap(cfg, labels), PadClaim())
+    registers = configuration_writes(image, host)
+    with path.open('w', encoding='ascii') as output:
+        print(len(registers), file=output)
+        for address, word in registers:
+            print(f'{address:x} {word:x}', file=output)
+
+
 def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None):
     if usb_raw is not None:
         image = [int(line, 16) for line in
@@ -119,12 +131,13 @@ def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None):
             print(f"{value:x}", file=output)
 
 
-def run(netlist=None, cell_models=(), sdf=None):
+def run(netlist=None, cell_models=(), sdf=None, ps2_only=False):
     with TemporaryDirectory(prefix="pio-rtl-") as directory:
         work = Path(directory)
         fixture(work / "spi.txt", i2c=False)
         fixture(work / "uart_tx.txt", uart=True)
         uart_rx_config(work / "uart_rx.txt")
+        ps2_rx_config(work / "ps2_rx.txt")
         fixture(work / "i2c.txt", i2c=True)
         fixture(work / "i2c_nack.txt", i2c=True, nack="addr:A0")
         fixture(work / "usb_token.txt", usb_raw=usb.packet(0x69, 0x1000))
@@ -138,6 +151,8 @@ def run(netlist=None, cell_models=(), sdf=None):
                             *map(str, cell_models), str(ROOT / "rtl/tb_tt.v")],
                            cwd=work, check=True)
             annotation = ['-sdf-warn', f'+sdf={sdf}'] if sdf else []
+            if ps2_only:
+                annotation.append('+ps2_only')
             subprocess.run(["vvp", str(exe), *annotation], cwd=work, check=True)
             return
         subprocess.run(["iverilog", "-g2012", "-s", "tb_pc_next", "-o", str(exe),
@@ -149,17 +164,19 @@ def run(netlist=None, cell_models=(), sdf=None):
                             f"-Ptb_tt.ADDR_WIDTH={width}", f"-Ptb_tt.ENABLE_CRC={crc}",
                             "-o", str(exe), *map(str, sources), str(ROOT / "rtl/tb_tt.v")],
                            cwd=work, check=True)
-            subprocess.run(["vvp", str(exe)], cwd=work, check=True)
+            subprocess.run(["vvp", str(exe), *(['+ps2_only'] if ps2_only else [])],
+                           cwd=work, check=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--netlist", type=lambda path: Path(path).resolve())
     parser.add_argument("--sdf", type=lambda path: Path(path).resolve())
+    parser.add_argument("--ps2-only", action="store_true", help="run the PS/2 fixture only")
     parser.add_argument("cell_models", nargs="*", type=lambda path: Path(path).resolve())
     args = parser.parse_args()
     if args.sdf and (not args.netlist or not args.sdf.is_file()):
         parser.error('--sdf requires --netlist and an existing SDF file')
-    run(args.netlist, args.cell_models, args.sdf)
+    run(args.netlist, args.cell_models, args.sdf, args.ps2_only)
 
 

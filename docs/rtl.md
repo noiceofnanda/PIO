@@ -71,9 +71,12 @@ python rtl/run_rtl.py --netlist artifacts/wire500-cap370/tt_um_pio_plus_v15.v \
   --sdf "$SDF" "$CELL_MODELS/sg13cmos5l_stdcell.v" "$CELL_MODELS/sg13cmos5l_udp.v"
 ```
 
-The runner enables specify paths and interconnect delays. Icarus does not
-enforce the library's setup and hold timing checks. Use extracted STA for
-those checks.
+The runner enables specify paths and interconnect delays. The fast and slow
+routed SDF trials completed the UART, SPI, I2C, USB TX and management functional
+regression. Each run reported two missing typical values in SDF header fields
+(voltage and temperature), 17,785 unsupported conditional arcs and 1,880
+unsupported timing-check blocks. These are partial annotation results.
+Extracted STA remains the setup and hold evidence.
 
 
 

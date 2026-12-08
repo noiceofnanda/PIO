@@ -189,6 +189,57 @@ module tb_tt;
         end
     endtask
 
+    task ps2_send;
+        input [7:0] data;
+        input bad_parity, stop_bit;
+        reg [10:0] frame;
+        integer i;
+        begin
+            frame={stop_bit, (~^data) ^ bad_parity, data, 1'b0};
+            for (i=0; i<11; i=i+1) begin
+                ui[0]=frame[i];
+                ui[1]=1;
+                repeat (1800) @(negedge clk);
+                ui[1]=0;
+                repeat (1800) @(negedge clk);
+            end
+            ui[1:0]=2'b11;
+        end
+    endtask
+
+    task ps2_rx;
+        integer file_handle, count, fields, i;
+        reg [6:0] address;
+        reg [15:0] word;
+        begin
+            power_reset();
+            ui[1:0]=2'b11;
+            file_handle=$fopen("ps2_rx.txt","r");
+            if (!file_handle) $fatal(1,"cannot open PS/2 configuration");
+            fields=$fscanf(file_handle,"%d",count);
+            if (fields != 1) $fatal(1,"PS/2 configuration header");
+            for (i=0; i<count; i=i+1) begin
+                fields=$fscanf(file_handle,"%h %h",address,word);
+                if (fields != 2) $fatal(1,"PS/2 configuration entry");
+                write_reg(address,word);
+            end
+            $fclose(file_handle);
+            write_reg(0,1);
+            ps2_send(8'h1c,0,1);
+            ps2_send(8'h55,1,1);
+            ps2_send(8'h33,0,0);
+            expect_read(6,16'h0100,16'hffff);
+            expect_read(5,16'h001c,16'hffff);
+            ps2_send(8'ha5,0,1);
+            expect_read(6,16'h0100,16'hffff);
+            expect_read(5,16'h00a5,16'hffff);
+            expect_read(7,0,16'hffff);
+            expect_read(2,0,16'hffff);
+            if (oe !== 8'h00) $fatal(1,"PS/2 RX unexpectedly drives UIO");
+            $display("PASS PS/2 RX valid bytes, parity/stop rejection and recovery");
+        end
+    endtask
+
     task crc_packet;
         integer i;
         begin
@@ -222,9 +273,14 @@ module tb_tt;
 
     reg [15:0] ignored;
     initial begin
+        if ($test$plusargs("ps2_only")) begin
+            ps2_rx();
+            $finish;
+        end
         protocol("spi.txt");
         protocol("uart_tx.txt");
         uart_rx_overrun();
+        ps2_rx();
         if (ADDR_WIDTH == 6) begin
             protocol("i2c.txt");
             protocol("i2c_nack.txt");

@@ -35,6 +35,7 @@ LVS, functional gate simulation, and local and GitHub Tiny Tapeout precheck.
 - [Instruction set](docs/isa.md) and [host register map](docs/host.md)
 - [RTL setup](docs/rtl.md) and [physical results](docs/physical.md)
 - [USB low-speed TX model review](model/usb_review/README.md)
+- [PS/2 receive demo](docs/ps2.md)
 
 Run the behavioral regression with Python 3 and the RTL regression with
 Icarus Verilog installed:
