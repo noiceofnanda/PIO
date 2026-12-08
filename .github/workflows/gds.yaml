@@ -1,8 +1,14 @@
-name: RTL and GDS
+name: Harden from RTL
 
 on:
-  push:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pio-plus-physical
+  cancel-in-progress: false
 
 jobs:
   rtl:

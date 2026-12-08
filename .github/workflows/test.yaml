@@ -1,0 +1,27 @@
+name: Model and RTL tests
+
+on:
+  push:
+    paths:
+      - 'src/**/*.v'
+      - 'model/**'
+      - 'rtl/**'
+      - 'test/**'
+      - '.github/workflows/test.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pio-plus-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rtl:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 model/verify.py
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: python3 rtl/run_rtl.py

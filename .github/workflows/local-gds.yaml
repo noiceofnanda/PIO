@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pio-plus-physical
+  cancel-in-progress: false
+
 jobs:
   gds:
     runs-on: ubuntu-24.04
