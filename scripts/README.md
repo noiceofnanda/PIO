@@ -1,5 +1,22 @@
 # Physical build scripts
 
+## Eight-word RX capacitance repair
+
+In the pinned LibreLane 3.1.0.dev4 environment, use the original eight-word
+RX run's `resolved.json` and detailed-routing `state_out.json`. Mount the
+paths referenced by both files in the container and set `PDK_ROOT`.
+
+```sh
+python scripts/run_rx_capacitance_repair.py /path/to/resolved.json \
+  /path/to/detailed-routing/state_out.json /path/to/repair-output
+```
+
+Resume the original configuration from `OpenROAD.DetailedRouting` with
+`repair-output/eco/state_out.json` as the initial state. Run through
+`OpenROAD.STAPostPNR` before exporting and checking the repaired layout.
+
+## Archived two-word RX layout
+
 These scripts record the sequence used to produce and verify the local IHP
 layout. They use the pinned WSL environment and saved LibreLane checkpoints.
 The `wire500` and `cap370` names identify physical repair runs in the

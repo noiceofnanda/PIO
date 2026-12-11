@@ -1,7 +1,21 @@
 ﻿# PIO-plus physical signoff
 
 The results below apply to the archived two-word RX layout. The eight-word
-RX RTL revision requires a separate layout and signoff.
+RX RTL revision has a separate candidate described here.
+
+## Eight-word RX candidate
+
+The final two-buffer ECO starts from the first detailed-route checkpoint.
+It replaces `_21087_` and `fanout308` with `sg13cmos5l_buf_2` cells,
+moves `fanout308` left by one placement site, and clears the old wiring
+on those buffers' four signal nets. A DEF comparison before rerouting found
+exactly two changed placement records and four changed routing records.
+
+At 16.666 ns, extracted worst setup and hold slack are +1.697259 ns and
++0.019353 ns. The rerouted candidate has zero capacitance, slew, router DRC,
+antenna and disconnected-pin violations. GDS/LEF export, full precheck, LVS,
+and the routed functional regression are tracked separately from these
+OpenROAD results.
 
 ## Verified results
 
