@@ -8,7 +8,7 @@ from audit_i2c_nack import NackSlave, TX, assembled
 from audit_uart_overrun import frames
 from audit_v14 import BIT, DIV
 from host_fabric import PadClaim
-from host import ABORT, APPLY, CONTROL, EVENTS, RUN, RX, RX_OVERRUN, STATUS, STOP, HostRegisters
+from host import ABORT, APPLY, CONTROL, EVENTS, LEVEL, RUN, RX, RX_OVERRUN, STATUS, STOP, HostRegisters
 from models import SpiSlaveMode0
 from isa import Cfg, apply_wrap, assemble
 from protocols import spi_master
@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parent
 SLOT = 1440  # 24 management clocks at 1 MHz, on a 60 MHz system clock.
 
 
-def load(image, cfg, claim, *, divider=1, idle=None, full=False, depth=4, watchdog=0):
-    adapter = ScopedAdapter([], Cfg(mem_words=cfg.mem_words))
+def load(image, cfg, claim, *, divider=1, idle=None, full=False, depth=4, rx_depth=2, watchdog=0):
+    adapter = ScopedAdapter([], Cfg(mem_words=cfg.mem_words), fifo_depth=rx_depth)
     fabric = ScopedFabric([adapter], [PadClaim()])
     host = HostRegisters(fabric, tx_depth=depth)
     write(host, CONTROL, STOP)
@@ -174,17 +174,22 @@ class Protocols(unittest.TestCase):
         cfg = Cfg(in_shift_right=True, out_shift_right=True)
         source = (ROOT / 'asm/uart_rx.asm').read_text().replace('push block', 'push noblock')
         image, labels, _ = assemble(source, cfg)
-        host = load(image, apply_wrap(cfg, labels), PadClaim(), divider=DIV)
-        write(host, CONTROL, RUN)
-        for pin in [1] * BIT + frames(0x31, 0x32, 0x33) + [1] * BIT:
-            host.cycle(ui_inputs=pin)
-        self.assertEqual(peek(host, EVENTS), RX_OVERRUN)
-        self.assertEqual(drain(host), [0x31, 0x32])
-        write(host, EVENTS, RX_OVERRUN)
-        for pin in [1] * BIT + frames(0xA5) + [1] * BIT:
-            host.cycle(ui_inputs=pin)
-        self.assertEqual(drain(host), [0xA5])
-        self.assertEqual(peek(host, EVENTS), 0)
+        for rx_depth in (2, 8):
+            with self.subTest(rx_depth=rx_depth):
+                host = load(image, apply_wrap(cfg, labels), PadClaim(), divider=DIV,
+                            rx_depth=rx_depth)
+                write(host, CONTROL, RUN)
+                incoming = list(range(0x31, 0x32 + rx_depth))
+                for pin in [1] * BIT + frames(*incoming) + [1] * BIT:
+                    host.cycle(ui_inputs=pin)
+                self.assertEqual(peek(host, LEVEL), rx_depth << 8)
+                self.assertEqual(peek(host, EVENTS), RX_OVERRUN)
+                self.assertEqual(drain(host), incoming[:-1])
+                write(host, EVENTS, RX_OVERRUN)
+                for pin in [1] * BIT + frames(0xA5) + [1] * BIT:
+                    host.cycle(ui_inputs=pin)
+                self.assertEqual(drain(host), [0xA5])
+                self.assertEqual(peek(host, EVENTS), 0)
 
     def test_ws2812_graceful_stop_at_pixel_boundary(self):
         cfg = Cfg(autopull=True, pull_threshold=8)

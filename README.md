@@ -8,8 +8,10 @@ engine drives and samples pins on its own. The chip has a 16-bit datapath,
 64 writable instruction words, TX and RX FIFOs, open-drain pin control and a
 programmable CRC unit.
 
-The verified 8x4 IHP CMOS5L layout meets extracted timing at 60 MHz and passed
-LVS, functional gate simulation, and local and GitHub Tiny Tapeout precheck.
+The archived 8x4 IHP CMOS5L layout with two RX entries meets extracted timing
+at 60 MHz and passed LVS, functional gate simulation, and local and GitHub
+Tiny Tapeout precheck. This branch increases RX capacity to eight entries
+and requires fresh physical signoff.
 [Passing GitHub run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
 
 [Project showcase and 3D layout](https://noise-of-nanda.github.io/pio-plus/)
