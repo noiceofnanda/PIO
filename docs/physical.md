@@ -10,9 +10,10 @@ exactly two changed placement records and four changed routing records.
 
 At 16.666 ns, extracted worst setup and hold slack are +1.697259 ns and
 +0.019353 ns. The rerouted candidate has zero capacitance, slew, router DRC,
-antenna and disconnected-pin violations. GDS/LEF export, full precheck, LVS,
-and the routed functional regression are tracked separately from these
-OpenROAD results.
+antenna and disconnected-pin violations. The exported GDS, LEF and netlist
+passed all six interface checks. Netgen found a unique match when extracting
+both directly from the exported GDS and from the routed DEF. Full local
+precheck and routed functional regression are still running.
 
 ## Archived two-word RX verified results
 
