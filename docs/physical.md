@@ -1,8 +1,5 @@
 ﻿# PIO-plus physical signoff
 
-The results below apply to the archived two-word RX layout. The eight-word
-RX RTL revision has a separate candidate described here.
-
 ## Eight-word RX candidate
 
 The final two-buffer ECO starts from the first detailed-route checkpoint.
@@ -17,7 +14,7 @@ antenna and disconnected-pin violations. GDS/LEF export, full precheck, LVS,
 and the routed functional regression are tracked separately from these
 OpenROAD results.
 
-## Verified results
+## Archived two-word RX verified results
 
 | Check | Result |
 | --- | --- |
