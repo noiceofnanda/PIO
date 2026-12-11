@@ -5,6 +5,38 @@ layout. They use the pinned WSL environment and saved LibreLane checkpoints.
 The `wire500` and `cap370` names identify physical repair runs in the
 [signoff record](../docs/physical.md).
 
+## Replay the final repair from a saved checkpoint
+
+Run these commands in Bash on Linux or WSL with Docker, GNU `timeout`,
+LibreLane 3.1.0.dev4, and IHP SG13CMOS5L installed. Set these paths for your
+machine:
+
+```sh
+export PIO_BUILD_ROOT=/absolute/path/to/librelane-project
+export PDK_ROOT=/absolute/path/to/ciel-pdk-root
+# Optional overrides shown with their defaults:
+export PIO_CONFIG="$PIO_BUILD_ROOT/src/config_nor4_2.json"
+export PIO_LIBRELANE_PYTHON=python3
+export PIO_OUTPUT_DIR="$PIO_BUILD_ROOT/runs/wire500-cap370-output"
+
+bash scripts/run_wire500_cap370.sh
+bash scripts/export_wire500_cap370.sh
+bash scripts/signoff_wire500_cap370.sh
+```
+
+The build project must contain `runs/wire500-balanced/eco/state_out.json`, its
+referenced views, and the merged LibreLane configuration. Saved LibreLane
+states can contain absolute paths, so all referenced paths must resolve on
+the host and in the container. These entry points replay the final repair
+from that state. They do not regenerate the checkpoint from a fresh clone.
+
+For signoff, use `PIO_TT_ROOT` to select the Tiny Tapeout support-tools
+checkout (default `$PIO_BUILD_ROOT/tt`), `PIO_PRECHECK_PYTHON` for its Python
+environment, and `PIO_PRECHECK_BIN` if KLayout and Magic wrappers need to be
+added to `PATH`. The checked-in evidence is protected from these entry points;
+new outputs and logs go to `PIO_OUTPUT_DIR`. Earlier experimental scripts are
+retained as historical records of the original workspace.
+
 To package the released layout, use the manual
 [Package verified local GDS workflow](../.github/workflows/local-gds.yaml).
 It reads the existing GDS, LEF and netlist and verifies their checksums. It
