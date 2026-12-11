@@ -1,6 +1,6 @@
 # PIO-plus RTL
 
-The Tiny Tapeout top is `tt_um_pio_plus_v15` in `src/`. This RTL has one
+The Tiny Tapeout top is `tt_um_pio_plus_v15` in `src/pio_plus_top.v`. This RTL has one
 16-bit engine, 64 writable instruction words, a four-word TX FIFO, an
 eight-word RX FIFO, and the programmable CRC unit. `ADDR_WIDTH=5` selects
 32 words. The archived `wire500-cap370` layout has a two-word RX FIFO.

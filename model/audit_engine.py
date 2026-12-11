@@ -2,7 +2,7 @@
 import unittest
 from pathlib import Path
 
-from audit_v14 import BIT, DIV, program, serialize, uart_frame
+from audit_instruction_timing import BIT, DIV, program, serialize, uart_frame
 from cycle import CycleAdapter
 from host_fabric import HostFabric
 from models import run_i2c_read

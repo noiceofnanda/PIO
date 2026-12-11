@@ -8,7 +8,7 @@ project:
   tiles: "8x4"
   top_module: "tt_um_pio_plus_v15"
   source_files:
-    - "tt_um_pio_plus_v15.v"
+    - "pio_plus_top.v"
     - "pio_engine.v"
     - "pio_pc_next.v"
     - "pio_fifo.v"

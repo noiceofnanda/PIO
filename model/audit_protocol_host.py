@@ -6,7 +6,7 @@ import unittest
 from audit_host import peek, write
 from audit_i2c_nack import NackSlave, TX, assembled
 from audit_uart_overrun import frames
-from audit_v14 import BIT, DIV
+from audit_instruction_timing import BIT, DIV
 from host_fabric import PadClaim
 from host import ABORT, APPLY, CONTROL, EVENTS, LEVEL, RUN, RX, RX_OVERRUN, STATUS, STOP, HostRegisters
 from models import SpiSlaveMode0

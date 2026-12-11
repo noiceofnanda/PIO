@@ -6,8 +6,8 @@ import sys
 root = Path(__file__).resolve().parent
 checks = (
     ('run_all.py',),
-    ('audit_v14.py', '--findings'),
-    ('audit_v14.py',),
+    ('audit_instruction_timing.py', '--findings'),
+    ('audit_instruction_timing.py',),
     ('audit_encoding.py',),
     ('audit_engine.py',),
     ('audit_i2c_nack.py',),

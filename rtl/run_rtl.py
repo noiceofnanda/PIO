@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "model"))
 from audit_host import write
 from audit_i2c_nack import NackSlave, TX, assembled
 from audit_protocol_host import load, drain
-from audit_v14 import DIV, BIT
+from audit_instruction_timing import DIV, BIT
 from host import CONTROL, RUN
 from host_fabric import PadClaim
 from isa import Cfg, apply_wrap, assemble

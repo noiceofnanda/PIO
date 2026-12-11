@@ -4,7 +4,7 @@ from pathlib import Path
 import random
 import unittest
 
-from audit_v14 import BIT, DIV
+from audit_instruction_timing import BIT, DIV
 from audit_uart_overrun import frames
 from host_fabric import PadClaim
 from host import (ACCESS_ERROR, APPLY, CONTROL, EVENTS, RESET, RUN, RX, RX_OVERRUN,

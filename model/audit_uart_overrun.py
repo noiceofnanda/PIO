@@ -3,7 +3,7 @@ import unittest
 from dataclasses import dataclass
 from pathlib import Path
 
-from audit_v14 import BIT, DIV, program, serialize, uart_frame
+from audit_instruction_timing import BIT, DIV, program, serialize, uart_frame
 from cycle import CycleAdapter
 from isa import Cfg, apply_wrap, assemble
 
