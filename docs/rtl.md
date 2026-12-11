@@ -53,6 +53,12 @@ The pin regression passed on a generic synthesized 64-word CRC-enabled
 netlist using eight system clocks per management SPI half-period to speed
 up simulation. The RTL and IHP workflow use 30 clocks per half-period.
 
+The SPI regression includes a divider-1 RUN startup check. It compares 400
+consecutive pin samples against the Python reference, starting at management
+SPI RUN commit. The divider-1 firmware increases the low-phase delay so the
+target's returned MISO can propagate through the input synchronizer. This is
+a directed test, separate from the reported random-program mismatches.
+
 The Tiny Tapeout workflow targets 8x4 IHP CMOS5L tiles at a 16.666 ns period.
 The verified candidate in `artifacts/wire500-cap370/` passes full Tiny Tapeout
 precheck, LVS, extracted timing, and functional gate simulation with IHP cell

@@ -302,6 +302,7 @@ module tb_tt;
             $finish;
         end
         protocol("spi.txt");
+        protocol("spi_div1.txt");
         protocol("uart_tx.txt");
         uart_rx_overrun();
         ps2_rx(1);

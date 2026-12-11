@@ -51,7 +51,7 @@ def ps2_rx_config(path):
             print(f'{address:x} {word:x}', file=output)
 
 
-def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None):
+def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None, spi_divider=3):
     if usb_raw is not None:
         image = [int(line, 16) for line in
                  (ROOT / 'model/usb_review/usb_ls_tx.hex').read_text().splitlines()]
@@ -76,7 +76,12 @@ def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None):
         expected = [0xFFFD] if nack else [0xC3, 0x5A]
     else:
         cfg, image, _, claim = spi_master()
-        host = load(image, cfg, claim, divider=3)
+        if spi_divider == 1:
+            # Give MISO enough setup cycles through the input synchronizer.
+            source = (ROOT / 'model/asm/spi_read.asm').read_text(encoding='ascii')
+            image, labels, _ = assemble(source.replace('side 0 [1]', 'side 0 [3]'), cfg)
+            apply_wrap(cfg, labels)
+        host = load(image, cfg, claim, divider=spi_divider)
         payload = [0x8F00]
         slave = SpiSlaveMode0(0xA7)
         expected = [0xA7]
@@ -135,6 +140,7 @@ def run(netlist=None, cell_models=(), sdf=None, demo_args=()):
     with TemporaryDirectory(prefix="pio-rtl-") as directory:
         work = Path(directory)
         fixture(work / "spi.txt", i2c=False)
+        fixture(work / "spi_div1.txt", spi_divider=1)
         fixture(work / "uart_tx.txt", uart=True)
         uart_rx_config(work / "uart_rx.txt")
         ps2_rx_config(work / "ps2_rx.txt")
