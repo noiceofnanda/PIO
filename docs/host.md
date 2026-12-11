@@ -41,4 +41,22 @@ An RX read reserves its head word at command decode. An empty or invalid read re
 
 ACCESS_ERROR also reports unsupported access or rejected writes. It is sticky until W1C. The host can clear it and retry after checking FIFO or engine status. A new engine fault or overrun event wins over a same-cycle W1C. RX_OVERRUN reports a dropped PUSH NOBLOCK record and does not disable execution.
 
-Run python audit_model/host.py. The tests cover cancellation and snapshots, atomic program load, UART recovery and event ordering, and 30,000 host/engine cycles against a separate queue model at seeds 15, 20261218, and 20270118.
+Run `python model/audit_host.py`. The tests cover cancellation and snapshots, atomic program load, UART recovery and event ordering, and 30,000 host/engine cycles against a separate queue model at seeds 15, 20261218, and 20270118.
+
+## Signed-off RTL limits
+
+- Shadow configuration takes effect on APPLY. A shadow-only edit does not set
+  PROGRAM_DIRTY; RUN can still use the previously applied settings.
+- STOP waits for the configured idle PC with no active delay. Firmware must
+  make that state reachable. Poll STOP pending with a host timeout and use
+  ABORT if the program cannot reach idle. ABORT records HOST_ABORT even
+  when stopped. RESET or a successful APPLY clears the engine's faulted
+  state so it can run again. Write-one-to-clear acknowledges the sticky
+  report separately.
+- The RTL checks forbidden open-drain drive-high and pin claims. The Python
+  pad model also detects external push-pull contention, which the RTL does
+  not detect.
+- Management SPI is tested at 1 MHz with a 60 MHz system clock. At one 24-bit
+  frame per 16-bit word, the ideal payload ceiling at that tested rate is
+  about 0.67 Mbit/s before chip-select gaps and polling. No maximum SCLK
+  or sustained throughput has been characterized.

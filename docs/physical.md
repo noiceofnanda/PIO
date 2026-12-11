@@ -1,6 +1,15 @@
-﻿# IHP CMOS5L baseline physical results
+﻿# PIO-plus physical signoff
 
-## Current checkpoint — 7 December 2026
+## Verified results
+
+| Check | Result |
+| --- | --- |
+| Clock period | 16.666 ns (60 MHz) |
+| Worst setup / hold slack | +1.1246 ns / +0.0430 ns |
+| Capacitance, slew, router DRC, antenna, disconnected pins | Zero violations |
+| LVS | Unique circuit match |
+| Tiny Tapeout precheck | All ten local checks and official GitHub precheck passed |
+| Gate simulation | Functional regression passed; fast and slow SDF trials were partially annotated |
 
 Verified submission candidate: `artifacts/wire500-cap370/`. It passes all
 ten Tiny Tapeout prechecks, LVS, the routed functional regression, and
@@ -21,6 +30,10 @@ fanout violations even though capacitance and slew pass. OpenSTA reported
 partially unannotated drivers. LibreLane's filtering left zero entries.
 The raw [fanout report](../artifacts/wire500-cap370/fast-fanout.rpt) and
 [annotation filter log](../artifacts/wire500-cap370/fast-annotation.log) are archived.
+
+## Build history
+
+The sections below describe intermediate runs. Status statements there refer to those runs. Only the final `wire500-cap370` artifacts are distributed.
 
 The precheck on the earlier NOR4 GDS ended with SIGHUP and produced no
 final result. Its log is `/home/noice/pio-asic/fetch-onehot/nor4-precheck.log`.

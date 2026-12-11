@@ -1,6 +1,45 @@
-# PIO-plus v15 candidate specification
+# PIO-plus instruction set
 
-This candidate consolidates the changes since the v14 behavioral reference. Inherit the instruction layouts, machine state and legal instruction semantics from [ISA_REFERENCE.md](encoding.md) except where specified below. The v15 Python prototype is opt-in. The v14 reference and golden CSVs remain the baseline for compatibility checks.
+This reference describes the signed-off RTL and its Python assembler. See the [host register map](host.md) for loading and configuration.
+
+## 1. Machine state
+| Item | Width | Notes |
+|---|---|---|
+| X, Y | 16 | scratch; `jmp x--` / `jmp y--` loop counters |
+| ISR, OSR | 16 | shift registers; `isr_cnt` and `osr_shifted` track fill/consumption |
+| CRC, CRCPOLY | 16 | CRC unit (see below); both 0 at (re)start |
+| PC | 5 (32-word) / 6 (64-word) | wraps from `wrap_top` to `wrap_bottom` |
+| out_lat, dirs | 16 | output latch / direction, reset from `Cfg.out_reset` / `Cfg.dirs_reset` |
+| TX / RX FIFO | 16-bit words | Four TX words and two RX words in the signed-off RTL |
+| Program memory | 32 or 64 x 16 | `Cfg.mem_words`; 64 = two 32-word banks |
+
+## 2. Instruction word
+```
+15      13 12        8 7            0
++--------+-----------+--------------+
+| opcode | delay/side|   operand    |
++--------+-----------+--------------+
+```
+Bits 12:8 hold side-set (upper `sideset_count` bits, plus an enable bit when `sideset_opt`) and
+the delay (remaining low bits: `5 - sideset_count - sideset_opt`). Side-set is applied on the first tick of
+the instruction; the delay (extra idle ticks) follows its completion. `nop` = `mov y, y`.
+
+## 3. Instructions
+| Op | Mnemonic | Operand [7:0] | Semantics |
+|---|---|---|---|
+| 0 | `jmp [cond,] target` | `cond[7:5] target[4:0]` | cond: 0 always, 1 `!x`, 2 `x--` (taken if x!=0; x decrements either way), 3 `!y`, 4 `y--`, 5 `x!=y`, 6 `pin` (input `jmp_pin`), 7 `!osre` (`osr_shifted < pull_threshold`). **Target is bank-local:** `(pc & 32) \| target` in a 64-word memory. |
+| 1 | `wait pol pin idx` | `pol[7] src[6:5] idx[4:0]` | Stalls until input `idx` (absolute logical index) equals `pol`. Only `src=0` (pin) is implemented; the `flag` encoding is reserved. |
+| 2 | `in src, n` | `src[7:5] n[4:0]` | src: 0 pins (from `in_base`), 1 x, 2 y, 3 null, 5 osr. n=0 means 16. Shift direction `in_shift_right`. With autopush, an IN that would reach the threshold while the RX FIFO is full **stalls before sampling** (atomic; differs from RP2040 PIO). |
+| 3 | `out dst, n` | `dst[7:5] n[4:0]` | dst: 0 pins (`out_base`/`out_count`), 1 x, 2 y, 3 null, 4 pindirs, 5 pc (absolute), 7 isr. Autopull refills OSR when exhausted, stalling if TX is empty. |
+| 4 | `push`/`pull [block\|noblock]` | `pull[7] block[5]` | `pull noblock` on empty TX copies X to OSR. `push noblock` on a full RX FIFO drops the word and clears ISR. |
+| 5 | `mov dst, [op]src` | `dst[7:5] op[4:3] src[2:0]` | dst: 0 pins, 1 x, 2 y, 3 pc (absolute), 4 isr, 5 osr, **6 crc, 7 crcpoly**. op: none, `!`/`~` invert, `::` bit-reverse. src: 0 pins, 1 x, 2 y, 3 null, 4 status (**reads 0, reserved**), 5 isr, 6 osr, **7 crc**. |
+| 6 | `set dst, v` | `dst[7:5] v[4:0]` | dst: 0 pins (`set_base`/`set_count`), 1 x, 2 y, 4 pindirs. |
+| 7 | `crc step src, n` | `src[7:5] n[4:0]` | See CRC below. src: 0 pins, 1 x, 2 y, 3 null (feeds zeros), 4 isr. n=0 means 16. |
+
+Assembler: labels `name:`; `[d]` delay; `side v`; directives `.org N` (once, before the first
+label/instruction), `.wrap_target`, `.wrap` (after the last instruction of the loop). `assemble()` returns
+`(words, labels, items)` with absolute label addresses and the special keys `.org`, `.end`, `.wrap_target`,
+`.wrap`; `apply_wrap(cfg, labels)` sets `wrap_bottom/top`; `build_image()` merges programs into one memory.
 
 ## Instruction timing and stalls
 
@@ -14,9 +53,11 @@ An instruction enters on an engine tick, applies side-set once, then attempts to
 | Blocking PUSH / PULL | RX full / TX empty | Hold source and destination state until retirement |
 | PUSH NOBLOCK | Never stalls on RX full | Preserve queued records, discard incoming ISR word, clear ISR and its count, and signal an overrun on a discard |
 
-For a side-set value of 1 and delay of 2, a two-tick stall yields pin 1 on tick 1, retry on tick 2, retirement on tick 3, delay ticks 4–5, and the next instruction on tick 6. The three directed traces are in audit_v15.py.
+For a side-set value of 1 and delay of 2, a two-tick stall yields pin 1 on tick 1, retry on tick 2, retirement on tick 3, delay ticks 4–5, and the next instruction on tick 6. The three directed traces are in [model/audit_engine.py](../model/audit_engine.py).
 
 ## Program execution scope
+
+Explicit branches are bank-local; computed PC writes can reach either bank in full-image mode. The assembler rejects direct cross-bank jumps. On a 32-word build, computed PC writes use five bits.
 
 | Behavior | Banked | Full image |
 |---|---|---|
@@ -64,6 +105,31 @@ Latch occurrence events once for the host. A new event wins against a simultaneo
 
 RX_OVERRUN is a separate status event. Set it on a dropped PUSH NOBLOCK record at a full RX FIFO. It neither disables the engine nor changes pad state. Keep it sticky until W1C or engine reset. A new drop wins against a simultaneous clear. It reports one or more lost records, with no count or location. For UART RX, use nonblocking pushes so decoding can continue with the next frame. Blocking PUSH and autopush retain stall behavior. The transaction-level host model exposes RX_OVERRUN at register 0x07 bit 0. Fault IRQ does not include RX_OVERRUN.
 
-## Evidence and freeze status
+## CRC unit
+`crc step src, n` consumes the n least-significant bits of `src`, LSB first. For each bit `b`:
+`fb = (crc ^ b) & 1; crc >>= 1; if fb: crc ^= crcpoly`. This is the *reflected* bitwise CRC, valid for any
+width up to 16 (the register simply stays narrow). Load `crcpoly` (reflected form) and the initial value with
+`mov crcpoly, ...` / `mov crc, ...`; read with `mov x, crc` / `mov isr, ~crc` (final XOR).
 
-Run python model/verify.py for the v14 suite plus the v15 studies. The scoped prototype covers execution policy, stop/switch/run, reserved operands and the sticky fault register. Separate behavioral tests cover UART and the 42-word I²C target-NACK use case. The [host register map](host.md) is executable at frame boundaries. See [RTL verification](rtl.md) and [physical results](physical.md) for measured coverage. Board-level electrical conformance has not been measured. Retain the existing CRC instruction pending area and complete wire-protocol evidence.
+| CRC | reflected poly | init | xorout | check ("123456789") | verified |
+|---|---|---|---|---|---|
+| CRC-16/USB | 0xA001 | 0xFFFF | 0xFFFF | 0xB4C8 | yes, + 25 random messages |
+| CRC-16/MODBUS | 0xA001 | 0xFFFF | 0 | 0x4B37 | reference only |
+| CRC-5/USB | 0x14 | 0x1F | 0x1F | 0x19 | yes, + 25 random messages |
+
+Not supported: CRC-32 (16-bit registers), non-reflected (MSB-first) CRCs, hardware bit-stuffing/NRZI.
+`model/asm/crc16.asm` is a demo, not a USB or Ethernet implementation.
+
+## Worked example
+
+The [PS/2 receiver](../model/asm/ps2_rx.asm) uses `wait 1 pin 1` then
+`wait 0 pin 1` to wait for a falling clock edge, `in pins, 1` to sample data,
+and `jmp x--, bits` to loop. With UI0 as the input base, this samples UI0
+while waiting on UI1. See the [replay guide](ps2.md) for the SPI loader and
+expected readback.
+
+## Verification
+
+Run `python model/verify.py` and `python rtl/run_rtl.py`. See the
+[submission write-up](submission.md) for the distinction between simulated
+protocol coverage and physical verification.
