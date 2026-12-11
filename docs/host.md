@@ -63,8 +63,10 @@ Run `python model/audit_host.py`. The tests cover cancellation and snapshots, at
 
 ## Streaming envelope
 
-The four-word TX FIFO buffers eight bytes and the two-word RX FIFO buffers
-four bytes. A management frame carries at most 16 payload bits per 24 clocks.
+The four-word TX FIFO buffers eight bytes. RX buffers four bytes in the
+archived layout and sixteen bytes in the eight-word RTL revision. Both use
+the same occupancy register. A management frame carries at most 16 payload
+bits per 24 clocks.
 Ignoring CS gaps and status polling, the ceiling is `2/3 × SCLK` in either
 direction. TX writes and RX reads require separate frames and share that budget.
 

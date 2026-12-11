@@ -196,6 +196,7 @@ def run(netlist=None, cell_models=(), sdf=None, demo_args=()):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--netlist", type=lambda path: Path(path).resolve())
+    parser.add_argument("--rx-depth", type=int, choices=(2, 8), help="RX depth of the supplied netlist (default: 2)")
     parser.add_argument("--sdf", type=lambda path: Path(path).resolve())
     demos = parser.add_mutually_exclusive_group()
     demos.add_argument("--ps2-only", action="store_true", help="run the PS/2 fixture only")
@@ -215,6 +216,10 @@ if __name__ == "__main__":
                                            (args.i2c_write_only, '+i2c_write_only')) if enabled]
     if args.waveform:
         demo_args.append(f'+waveform={args.waveform}')
+    if args.rx_depth:
+        if not args.netlist:
+            parser.error('--rx-depth requires --netlist')
+        demo_args.append(f'+rx_depth={args.rx_depth}')
     run(args.netlist, args.cell_models, args.sdf, demo_args)
 
 

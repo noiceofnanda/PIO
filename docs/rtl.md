@@ -1,8 +1,10 @@
 # PIO-plus RTL
 
-The Tiny Tapeout top is `tt_um_pio_plus_v15` in `src/`. The baseline has one
-16-bit engine, 64 writable instruction words, a four-word TX FIFO, a two-word
-RX FIFO, and the programmable CRC unit. `ADDR_WIDTH=5` selects 32 words.
+The Tiny Tapeout top is `tt_um_pio_plus_v15` in `src/`. This RTL has one
+16-bit engine, 64 writable instruction words, a four-word TX FIFO, an
+eight-word RX FIFO, and the programmable CRC unit. `ADDR_WIDTH=5` selects
+32 words. The archived `wire500-cap370` layout has a two-word RX FIFO.
+Pass `--rx-depth 8` to `rtl/run_rtl.py` when testing a new netlist.
 `ENABLE_CRC=0` removes CRC state and logic and makes CRC instructions and
 MOV accesses to the CRC registers illegal.
 

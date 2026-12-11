@@ -1,5 +1,8 @@
 ﻿# PIO-plus physical signoff
 
+The results below apply to the archived two-word RX layout. The eight-word
+RX RTL revision requires a separate layout and signoff.
+
 ## Verified results
 
 | Check | Result |

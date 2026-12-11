@@ -138,7 +138,8 @@ module tt_um_pio_plus_v15 #(
     wire tx_empty, tx_full, rx_empty, rx_full, tx_pop, rx_push, rx_drop;
     wire [15:0] tx_head, rx_head, rx_word;
     wire [TX_LOG_DEPTH:0] tx_level;
-    wire [1:0] rx_level;
+    localparam integer RX_LOG_DEPTH = 3;
+    wire [RX_LOG_DEPTH:0] rx_level;
     wire host_tx = host_write && addr == TX && !tx_full;
     // Only this management frame can pop the RX head. The engine may append
     // data while the frame is open, so the captured head remains reserved.
@@ -147,7 +148,7 @@ module tt_um_pio_plus_v15 #(
         .clk(clk), .clear(clear_engine), .push(host_tx), .pop(tx_pop),
         .write_data(data), .head(tx_head), .empty(tx_empty), .full(tx_full), .level(tx_level)
     );
-    pio_fifo rx_fifo (
+    pio_fifo #(.LOG_DEPTH(RX_LOG_DEPTH)) rx_fifo (
         .clk(clk), .clear(clear_engine), .push(rx_push), .pop(host_rx),
         .write_data(rx_word), .head(rx_head), .empty(rx_empty), .full(rx_full), .level(rx_level)
     );
@@ -225,7 +226,7 @@ module tt_um_pio_plus_v15 #(
                 read_data = rx_empty ? 16'd0 : rx_head;
             end
             LEVEL: begin
-                read_data[15:8] = {6'd0,rx_level};
+                read_data[15:8] = {{(7-RX_LOG_DEPTH){1'b0}},rx_level};
                 read_data[TX_LOG_DEPTH:0] = tx_level;
             end
             EVENTS: read_data = {14'd0,access_error,overrun};

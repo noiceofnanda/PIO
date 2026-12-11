@@ -43,6 +43,5 @@ It reads the existing GDS, LEF and netlist and verifies their checksums. It
 does not require the local checkpoint directory. The separate source-build
 workflow uses Tiny Tapeout's standard RTL flow. Both physical workflows
 require manual dispatch and share a concurrency group, so only one can run
-at a time. Pushes to model, RTL, or test files run the regression workflow,
-which cancels superseded test runs on the same branch. Documentation and
-showcase edits do not trigger hardening or the model/RTL regression.
+at a time. The regression and project-page workflows also require manual
+dispatch.

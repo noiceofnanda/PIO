@@ -148,7 +148,7 @@ module tb_tt;
     endtask
 
     task uart_rx_overrun;
-        integer file_handle, count, bit_cycles, fields, i;
+        integer file_handle, count, bit_cycles, fields, i, depth;
         reg [6:0] address;
         reg [15:0] word;
         begin
@@ -167,14 +167,18 @@ module tb_tt;
             expect_read(7,0,16'hffff);
             write_reg(0,1);
             repeat (bit_cycles) @(negedge clk);
-            uart_send(8'h31,bit_cycles);
-            uart_send(8'h32,bit_cycles);
-            uart_send(8'h33,bit_cycles);
+`ifdef GL_TEST
+            if (!$value$plusargs("rx_depth=%d", depth)) depth = 2;
+`else
+            depth = 8;
+`endif
+            for (i=0; i<depth+1; i=i+1)
+                uart_send(8'h31+i,bit_cycles);
             repeat (bit_cycles) @(negedge clk);
-            expect_read(6,16'h0200,16'hffff);
+            expect_read(6,depth << 8,16'hffff);
             expect_read(7,16'h0001,16'hffff);
-            expect_read(5,16'h0031,16'hffff);
-            expect_read(5,16'h0032,16'hffff);
+            for (i=0; i<depth; i=i+1)
+                expect_read(5,16'h0031+i,16'hffff);
             expect_read(6,0,16'hffff);
             expect_read(7,16'h0001,16'hffff);
             write_reg(7,1);
