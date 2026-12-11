@@ -301,11 +301,18 @@ module tb_tt;
             usb_tx();
             $finish;
         end
+        if ($test$plusargs("i2c_write_only")) begin
+            protocol("i2c_write.txt");
+            protocol("i2c_write_nack.txt");
+            $finish;
+        end
         protocol("spi.txt");
         protocol("spi_div1.txt");
         protocol("uart_tx.txt");
         uart_rx_overrun();
         ps2_rx(1);
+        protocol("i2c_write.txt");
+        protocol("i2c_write_nack.txt");
         if (ADDR_WIDTH == 6) begin
             protocol("i2c.txt");
             protocol("i2c_nack.txt");
@@ -334,7 +341,7 @@ module tb_tt;
     end
 
     initial begin
-        #20000000;
+        #30000000;
         $fatal(1,"simulation timeout");
     end
 endmodule

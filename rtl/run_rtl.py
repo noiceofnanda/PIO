@@ -15,8 +15,8 @@ from audit_v14 import DIV, BIT
 from host import CONTROL, RUN
 from host_fabric import PadClaim
 from isa import Cfg, apply_wrap, assemble
-from models import SpiSlaveMode0
-from protocols import spi_master
+from models import I2CSlave, SpiSlaveMode0
+from protocols import i2c_master, spi_master
 from usb_review import verify as usb
 
 
@@ -51,7 +51,8 @@ def ps2_rx_config(path):
             print(f'{address:x} {word:x}', file=output)
 
 
-def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None, spi_divider=3):
+def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None, spi_divider=3,
+            i2c_write=False):
     if usb_raw is not None:
         image = [int(line, 16) for line in
                  (ROOT / 'model/usb_review/usb_ls_tx.hex').read_text().splitlines()]
@@ -68,6 +69,14 @@ def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None, spi_divider=3)
         host = load(image, apply_wrap(cfg, labels), PadClaim(exclusive=1, idle_value=1))
         payload, expected = [0xA5, 0x32], []
         slave = None
+    elif i2c_write:
+        cfg, image, _, claim = i2c_master(write=True)
+        host = load(image, cfg, claim, watchdog=2880)
+        payload = [0xA000, 0x2A00, 0xC300]
+        # The target decoder treats each write byte after the address as a
+        # register selection. Permit both bytes to ACK and inspect their order.
+        slave = I2CSlave(0x51 if nack else 0x50, {0x2A: 0, 0xC3: 0}, stretch=25)
+        expected = [0xFFFF if nack else 0]
     elif i2c:
         cfg, claim, image, _ = assembled()
         host = load(image, cfg, claim, full=True, watchdog=2880)
@@ -93,15 +102,15 @@ def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None, spi_divider=3)
     write(host, CONTROL, RUN)
     trace = []
     miso = 0
-    for cycle in range(4000 if i2c else 1800 if usb_raw is not None else 400):
-        if i2c:
+    for cycle in range(4000 if i2c or i2c_write else 1800 if usb_raw is not None else 400):
+        if i2c or i2c_write:
             ext = (int(slave.sda_low) << 8) | (int(slave.scl_low) << 9)
         else:
             ext = 0
         uo, values, oe = host.cycle(ui_inputs=miso, external_low=ext)
         levels = ((255 & ~oe) | (values & oe)) & ~(ext >> 8)
         trace.append((miso, levels, uo, values, oe))
-        if i2c:
+        if i2c or i2c_write:
             slave.step(levels & 1, levels >> 1 & 1)
         elif slave is not None:
             miso = slave.step(cycle, uo & 1, uo >> 1 & 1)
@@ -125,6 +134,11 @@ def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None, spi_divider=3)
             assert all(pins[cursor:start])
             cursor = end
         assert all(pins[cursor:])
+    if i2c_write:
+        events = ['S', 'addr:A0']
+        if not nack:
+            events.extend(['reg:2A', 'reg:C3'])
+        assert slave.log == [*events, 'P'], slave.log
     assert drain(host) == expected
     with path.open("w", encoding="ascii") as output:
         print(len(registers), len(trace), len(expected), file=output)
@@ -146,6 +160,8 @@ def run(netlist=None, cell_models=(), sdf=None, demo_args=()):
         ps2_rx_config(work / "ps2_rx.txt")
         fixture(work / "i2c.txt", i2c=True)
         fixture(work / "i2c_nack.txt", i2c=True, nack="addr:A0")
+        fixture(work / "i2c_write.txt", i2c_write=True)
+        fixture(work / "i2c_write_nack.txt", i2c_write=True, nack="address")
         # IN token for address 63, endpoint 0. The six address ones force stuffing.
         field = 0x03F
         stuffed_token = usb.packet(0x69, field | (usb.crc5_token(field) << 11))
@@ -185,6 +201,7 @@ if __name__ == "__main__":
     demos.add_argument("--ps2-only", action="store_true", help="run the PS/2 fixture only")
     demos.add_argument("--switch-demo", action="store_true", help="run SPI, then reload PS/2 without reset")
     demos.add_argument("--usb-only", action="store_true", help="run the low-speed USB TX fixtures")
+    demos.add_argument("--i2c-write-only", action="store_true", help="run the I2C write fixtures")
     parser.add_argument("--waveform", type=lambda path: Path(path).resolve(), help="save switch demo as VCD")
     parser.add_argument("cell_models", nargs="*", type=lambda path: Path(path).resolve())
     args = parser.parse_args()
@@ -194,7 +211,8 @@ if __name__ == "__main__":
         parser.error('--waveform requires --switch-demo')
     demo_args = [flag for enabled, flag in ((args.switch_demo, '+switch_demo'),
                                            (args.ps2_only, '+ps2_only'),
-                                           (args.usb_only, '+usb_only')) if enabled]
+                                           (args.usb_only, '+usb_only'),
+                                           (args.i2c_write_only, '+i2c_write_only')) if enabled]
     if args.waveform:
         demo_args.append(f'+waveform={args.waveform}')
     run(args.netlist, args.cell_models, args.sdf, demo_args)

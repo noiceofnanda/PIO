@@ -50,3 +50,13 @@ The routed gate test covers UART TX and RX overrun recovery, SPI, I2C, I2C
 NACK, CRC, management behavior and two USB low-speed transmit packets,
 including an IN token that requires bit stuffing. WS2812 coverage is at
 Python-model level.
+
+The [I²C write demo](model/asm/i2c_write.asm) can use the existing GDS.
+Assemble it with `i2c_master(write=True)` from `model/protocols.py`. Connect
+SDA to `uio[0]` and SCL to `uio[1]`, with external pull-ups on both lines.
+Preload the address with the write bit, register, and data as three TX words,
+each byte in bits 15–8. For example, writing `0xC3` to register `0x2A` on
+target `0x50` uses `0xA000`, `0x2A00`, and `0xC300`. After STOP, the RX
+word is `0x0000` on success or `0xFFFF` on NACK. The transfer and address-NACK
+fixtures pass in RTL and routed functional gate simulation. Run them with
+`python rtl/run_rtl.py --i2c-write-only`.

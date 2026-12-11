@@ -17,11 +17,12 @@ def spi_master(org=0, mem_words=32):
     words, labels, _ = assemble(_src('spi_read.asm', org), cfg); apply_wrap(cfg, labels)
     return cfg, words, labels, PadClaim(exclusive=0b111, idle_value=0b001)
 
-def i2c_master(org=0, mem_words=32):
-    """Single-byte register read, open-drain.  SDA=uio[0], SCL=uio[1]."""
+def i2c_master(org=0, mem_words=32, *, write=False):
+    """Single-register read or write, open-drain. SDA=uio[0], SCL=uio[1]."""
     cfg = Cfg(sideset_count=1, side_pindir=True, sideset_base=9, out_base=8, out_count=1,
               set_base=8, set_count=1, in_base=8, jmp_pin=8, mem_words=mem_words)
-    words, labels, _ = assemble(_src('i2c_read.asm', org), cfg); apply_wrap(cfg, labels)
+    program = 'i2c_write.asm' if write else 'i2c_read.asm'
+    words, labels, _ = assemble(_src(program, org), cfg); apply_wrap(cfg, labels)
     return cfg, words, labels, PadClaim(open_drain=0x300)
 
 def crc_engine(mem_words=32):
