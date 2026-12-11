@@ -60,3 +60,20 @@ Run `python model/audit_host.py`. The tests cover cancellation and snapshots, at
   frame per 16-bit word, the ideal payload ceiling at that tested rate is
   about 0.67 Mbit/s before chip-select gaps and polling. No maximum SCLK
   or sustained throughput has been characterized.
+
+## Streaming envelope
+
+The four-word TX FIFO buffers eight bytes and the two-word RX FIFO buffers
+four bytes. A management frame carries at most 16 payload bits per 24 clocks.
+Ignoring CS gaps and status polling, the ceiling is `2/3 × SCLK` in either
+direction. TX writes and RX reads require separate frames and share that budget.
+
+| Management SCLK | Ideal one-direction payload ceiling | Evidence |
+| --- | ---: | --- |
+| 1 MHz | 0.667 Mbit/s | Nominal functional simulation setting |
+| 5 MHz | 3.333 Mbit/s | Calculation at an unverified SCLK |
+| 6 MHz | 4.000 Mbit/s | Calculation at an unverified SCLK |
+
+Actual sustained rates are lower. A 10 Mbit/s payload alone would need at
+least 15 MHz management SCLK with no overhead, so this upload-and-drain path
+does not support Ethernet-class payload streaming at the tested rate.

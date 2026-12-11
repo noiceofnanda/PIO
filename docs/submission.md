@@ -46,6 +46,12 @@ program words from address `0x40`, stage the configuration, then issue APPLY
 (`0x10` to control register `0x00`) and RUN (`0x01` to `0x00`) when ready.
 I²C uses external pull-ups on SDA and SCL.
 
+The [MicroPython bring-up driver](../drivers/README.md) provides management
+SPI read, write and program load operations for the DemoBoard SDK. Its SPI
+framing was checked with mocked SDK ports. Physical board bring-up remains
+open. See the [streaming envelope](host.md#streaming-envelope) for the
+management link's payload budget.
+
 The [SPI-to-PS/2 replay](ps2.md) demonstrates post-fabrication programmability
 on the same design. It completes an SPI transfer, stops the engine, then loads
 a 22-word PS/2 receiver and checks valid and malformed frames without a second
