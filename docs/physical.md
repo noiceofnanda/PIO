@@ -15,7 +15,8 @@ passed all six interface checks. Netgen found a unique match when extracting
 both directly from the exported GDS and from the routed DEF. The repaired
 netlist passed the full functional gate regression, including the eight-word
 UART RX test. All ten local Tiny Tapeout prechecks passed on the exported
-files. The official hosted precheck for this revision is pending.
+files. The official hosted precheck passed on commit `497c2fb`.
+[Passing Tiny Tapeout precheck](https://github.com/noiceofnanda/PIO/actions/runs/48967813616)
 
 ## Archived two-word RX verified results
 

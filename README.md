@@ -5,15 +5,14 @@
 PIO-plus is a programmable I/O engine for the Jane Street Tiny Tapeout
 Protocol Emulator ASIC Competition. A host loads a program over SPI, then the
 engine drives and samples pins on its own. The chip has a 16-bit datapath,
-64 writable instruction words, TX and RX FIFOs, open-drain pin control and a
-programmable CRC unit.
+64 writable instruction words, a four-word TX FIFO, an eight-word RX FIFO,
+open-drain pin control, and a programmable CRC unit.
 
-The archived 8x4 IHP CMOS5L layout with two RX entries meets extracted timing
-at 60 MHz and passed LVS, functional gate simulation, and local and GitHub
-Tiny Tapeout precheck. The eight-entry RX layout passed local precheck,
-direct GDS LVS, extracted timing at 60 MHz, and routed gate simulation.
-Its official hosted precheck is pending.
-[Passing GitHub run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
+The 8 × 4 IHP CMOS5L layout meets extracted timing at 60 MHz and passed
+direct GDS LVS, routed functional simulation, and all ten local prechecks.
+The official hosted `ttihp27a` workflow passed on commit `497c2fb` and
+verified that the packaged GDS, LEF, and netlist match the committed files.
+[Passing Tiny Tapeout precheck](https://github.com/noiceofnanda/PIO/actions/runs/48967813616)
 
 [Project showcase and 3D layout](https://noiceofnanda.github.io/PIO/)
 
@@ -30,7 +29,7 @@ Its official hosted precheck is pending.
 | [`test/`](test/) | Tiny Tapeout gate-test entry point |
 | [`docs/`](docs/) | User documentation, signoff evidence and design history |
 | [`scripts/`](scripts/) | Local physical build and signoff helpers |
-| [`layout/`](layout/) | Eight-entry RX layout and local signoff evidence |
+| [`layout/`](layout/) | GDS, LEF, routed netlist, checksums, and signoff evidence |
 
 ## Start here
 
@@ -63,3 +62,9 @@ target `0x50` uses `0xA000`, `0x2A00`, and `0xC300`. After STOP, the RX
 word is `0x0000` on success or `0xFFFF` on NACK. The transfer and address-NACK
 fixtures pass in RTL and routed functional gate simulation. Run them with
 `python rtl/run_rtl.py --i2c-write-only`.
+
+## License
+
+PIO-plus project materials are licensed under the [Apache License 2.0](LICENSE).
+Third-party tools, libraries, and process design kit materials retain their
+respective licenses.

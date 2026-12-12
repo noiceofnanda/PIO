@@ -90,7 +90,8 @@ The eight-entry GDS, LEF, routed netlist and SHA-256 manifest are under
 `layout/`. The manual custom GDS workflow packages these exact
 files. The standard RTL workflow builds from `src/config.json`. See the
 [physical results](physical.md) for the checkpoint repair and local evidence.
-The official hosted precheck for the eight-entry layout is pending. The
+The [official hosted precheck for the eight-entry layout](https://github.com/noiceofnanda/PIO/actions/runs/48967813616)
+passed on commit `497c2fb`. The
 [earlier passing run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
 covers the archived two-entry layout.
 
