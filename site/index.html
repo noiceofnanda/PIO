@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><a href="#top" class="brand">PIO<span>+</span></a><nav aria-label="Project"><a href="#layout">Layout</a><a href="#evidence">Verification</a><a href="https://github.com/noiceofnanda/PIO">Source</a></nav></header>
+  <header><a href="#top" class="brand">PIO<span>+</span></a><nav aria-label="Project"><a href="#layout">Layout</a><a href="#waveforms">Waveforms</a><a href="#evidence">Verification</a><a href="https://github.com/noiceofnanda/PIO">Source</a></nav></header>
   <main id="top">
     <section class="hero" aria-labelledby="title">
       <p class="eyebrow">TINY TAPEOUT / IHP CMOS5L</p>
@@ -24,13 +24,21 @@
         <a class="button" href="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&amp;model=https%3A%2F%2Fraw.githubusercontent.com%2Fnoiceofnanda%2FPIO%2Fmain%2Flayout%2Fpio_plus.gds">Open interactive 3D viewer</a>
         <a class="secondary" href="https://raw.githubusercontent.com/noiceofnanda/PIO/main/layout/pio_plus.gds">Download verified GDS</a>
       </div>
-      <p class="note">The 3D viewer loads the full layout and needs WebGL. The image opens at full resolution.</p>
+      <p class="note">KLayout preview of the eight-entry RX revision. The interactive 3D viewer opens the same GDS and needs WebGL.</p>
+    </section>
+    <section id="waveforms" aria-labelledby="waveforms-heading">
+      <h2 id="waveforms-heading">Protocol waveforms</h2>
+      <p>Pin traces from the 60 MHz RTL regression. Each example runs as a program loaded into the same engine.</p>
+      <figure class="waveform"><a href="waveforms/spi.png"><img src="waveforms/spi.png" alt="SPI mode 0 chip select, clock, MOSI and MISO during a register read" loading="lazy"></a><figcaption>SPI mode 0 reads one register over a 16-clock frame.</figcaption></figure>
+      <figure class="waveform"><a href="waveforms/uart.png"><img src="waveforms/uart.png" alt="Two UART transmit frames with start, data and stop bits" loading="lazy"></a><figcaption>UART sends two 8N1 frames with the line idle high between frames.</figcaption></figure>
+      <figure class="waveform"><a href="waveforms/i2c.png"><img src="waveforms/i2c.png" alt="Resolved I²C clock and data lines during a stretched register-write transaction" loading="lazy"></a><figcaption>I²C sends the target address, register address, and data byte with ACKs and clock stretching.</figcaption></figure>
+      <figure class="waveform"><a href="waveforms/usb.png"><img src="waveforms/usb.png" alt="USB low-speed transmit outputs and drive enable during a bit-stuffed IN token" loading="lazy"></a><figcaption>USB low-speed TX sends an IN token with bit stuffing and releases both pins after the end of packet.</figcaption></figure>
     </section>
     <section id="evidence" aria-labelledby="evidence-heading">
       <h2 id="evidence-heading">Verification</h2>
       <dl><div><dt>System clock</dt><dd>60 MHz</dd></div><div><dt>Worst setup slack</dt><dd>+1.697 ns</dd></div><div><dt>Worst hold slack</dt><dd>+0.019 ns</dd></div><div><dt>Local precheck</dt><dd>10 / 10</dd></div></dl>
-      <p>The verified layout passed direct GDS LVS and all ten local prechecks. The official hosted precheck is pending. Functional simulation on the routed netlist covers UART TX and RX recovery, SPI, I²C, and two fixed-length USB low-speed TX packets.</p>
-      <div class="actions"><a class="secondary" href="https://github.com/noiceofnanda/PIO/actions/workflows/local-gds.yaml">Official precheck workflow</a><a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/docs/physical.md">Physical reports</a><a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/layout/routed-gates.log">Gate regression</a></div>
+      <p>The verified layout passed direct GDS LVS, all ten local prechecks, and the official hosted precheck. Functional simulation on the routed netlist covers UART TX and RX recovery, SPI, I²C, and two fixed-length USB low-speed TX packets.</p>
+      <div class="actions"><a class="secondary" href="https://github.com/noiceofnanda/PIO/actions/runs/48967813616">Passing Tiny Tapeout precheck</a><a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/docs/physical.md">Physical reports</a><a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/layout/routed-gates.log">Gate regression</a></div>
     </section>
     <section aria-labelledby="engine-heading"><h2 id="engine-heading">One engine, different programs</h2><p>PIO-plus uses a 16-bit instruction set, 64 writable program words, four TX words and eight RX words, and programmable pin control. The management SPI port loads a program and exchanges data. The program controls which pins are driven, when they change, and when the engine samples them.</p><a class="secondary" href="https://github.com/noiceofnanda/PIO/tree/main/model/asm">Browse assembly examples</a></section>
   </main>

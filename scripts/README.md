@@ -1,5 +1,16 @@
 # Physical build scripts
 
+## Regenerate the demo waveforms
+
+With Icarus Verilog and Python's Matplotlib installed, run these commands
+from the repository root. The capture uses the 64-word, CRC-enabled RTL
+configuration and records testbench pin activity at a 60 MHz system clock.
+
+```sh
+python rtl/run_rtl.py --waveform /tmp/pio-protocols.vcd
+python scripts/plot_protocol_waveforms.py /tmp/pio-protocols.vcd site/waveforms
+```
+
 ## Eight-word RX capacitance repair
 
 In the pinned LibreLane 3.1.0.dev4 environment, use the original eight-word

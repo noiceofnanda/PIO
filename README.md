@@ -15,6 +15,7 @@ verified that the packaged GDS, LEF, and netlist match the committed files.
 [Passing Tiny Tapeout precheck](https://github.com/noiceofnanda/PIO/actions/runs/48967813616)
 
 [Project showcase and 3D layout](https://noiceofnanda.github.io/PIO/)
+· [SPI, UART, I²C, and USB waveforms](https://noiceofnanda.github.io/PIO/#waveforms)
 
 ![PIO-plus routed layout](layout/layout.png)
 

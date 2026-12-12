@@ -19,3 +19,4 @@ p{max-width:68ch}.lead{font-size:clamp(1.15rem,3vw,1.55rem);color:var(--muted);m
 figure{margin:0 0 1rem;border:1px solid var(--line);background:#080d12}img{display:block;width:100%;height:auto}.note{margin:.65rem 0 0}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 1.3rem;border:1px solid var(--line)}dl div{padding:.8rem 1rem;border:1px solid var(--line)}dt{font-size:.9rem}dd{margin:0;color:var(--mint);font:700 clamp(1.2rem,3vw,1.75rem) ui-monospace,monospace}footer{padding-block:1.5rem}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.waveform figcaption{padding:.65rem 1rem;color:var(--muted);background:var(--bg)}

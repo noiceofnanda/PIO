@@ -183,7 +183,8 @@ def run(netlist=None, cell_models=(), sdf=None, demo_args=()):
                         str(ROOT / "src/pio_pc_next.v"), str(ROOT / "rtl/tb_pc_next.v")],
                        cwd=work, check=True)
         subprocess.run(["vvp", str(exe)], cwd=work, check=True)
-        configs = ((6, 1),) if {'+switch_demo', '+usb_only'}.intersection(demo_args) else (
+        capture = any(arg.startswith('+waveform=') for arg in demo_args)
+        configs = ((6, 1),) if capture or {'+switch_demo', '+usb_only'}.intersection(demo_args) else (
             (6, 1), (6, 0), (5, 1), (5, 0))
         for width, crc in configs:
             subprocess.run(["iverilog", "-g2012", "-s", "tb_tt",
@@ -203,13 +204,12 @@ if __name__ == "__main__":
     demos.add_argument("--switch-demo", action="store_true", help="run SPI, then reload PS/2 without reset")
     demos.add_argument("--usb-only", action="store_true", help="run the low-speed USB TX fixtures")
     demos.add_argument("--i2c-write-only", action="store_true", help="run the I2C write fixtures")
-    parser.add_argument("--waveform", type=lambda path: Path(path).resolve(), help="save switch demo as VCD")
+    parser.add_argument("--waveform", type=lambda path: Path(path).resolve(),
+                        help="save testbench pins as VCD (64-word CRC configuration)")
     parser.add_argument("cell_models", nargs="*", type=lambda path: Path(path).resolve())
     args = parser.parse_args()
     if args.sdf and (not args.netlist or not args.sdf.is_file()):
         parser.error('--sdf requires --netlist and an existing SDF file')
-    if args.waveform and not args.switch_demo:
-        parser.error('--waveform requires --switch-demo')
     demo_args = [flag for enabled, flag in ((args.switch_demo, '+switch_demo'),
                                            (args.ps2_only, '+ps2_only'),
                                            (args.usb_only, '+usb_only'),

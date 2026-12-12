@@ -16,6 +16,7 @@ module tb_tt;
     );
 
     event final_spi_edge;
+    reg [2:0] capture_protocol = 0;
 
 `ifdef GL_TEST
     string sdf_path;
@@ -105,6 +106,13 @@ module tb_tt;
                 begin
                     @final_spi_edge;
                     repeat (3) @(posedge clk);
+                    case (filename)
+                        "spi.txt": capture_protocol = 1;
+                        "uart_tx.txt": capture_protocol = 2;
+                        "i2c_write.txt": capture_protocol = 3;
+                        "usb_stuffed_token.txt": capture_protocol = 4;
+                        default: capture_protocol = 0;
+                    endcase
                     for (i=0; i<cycles; i=i+1) begin
                         @(negedge clk);
                         fields=$fscanf(file_handle,"%h %h %h %h %h",ui[0],uio,
@@ -114,6 +122,7 @@ module tb_tt;
                             $fatal(1,"%0s cycle %0d: UO=%h UIO=%h OE=%h expected %h %h %h",
                                    filename,i,uo[6:0],value,oe,uo_expected,value_expected,oe_expected);
                     end
+                    capture_protocol = 0;
                 end
             join
             // Cancelling a read after its command byte leaves RX untouched.
