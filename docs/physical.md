@@ -14,7 +14,8 @@ antenna and disconnected-pin violations. The exported GDS, LEF and netlist
 passed all six interface checks. Netgen found a unique match when extracting
 both directly from the exported GDS and from the routed DEF. The repaired
 netlist passed the full functional gate regression, including the eight-word
-UART RX test. Full local Tiny Tapeout precheck is still running.
+UART RX test. All ten local Tiny Tapeout prechecks passed on the exported
+files. The official hosted precheck for this revision is pending.
 
 ## Archived two-word RX verified results
 
