@@ -1,0 +1,15 @@
+/mnt/d/Nanda/NC/asic/pio-plus/rtl/tb_tt.v:24: warning: Omitting $sdf_annotate() since specify blocks and interconnects are being omitted.
+PASS spi.txt (400 pin cycles)
+PASS spi_div1.txt (400 pin cycles)
+PASS uart_tx.txt (400 pin cycles)
+PASS UART RX overrun, FIFO order, sticky clear and recovery
+PASS PS/2 RX valid bytes, parity/stop rejection and recovery
+PASS i2c_write.txt (4000 pin cycles)
+PASS i2c_write_nack.txt (4000 pin cycles)
+PASS i2c.txt (4000 pin cycles)
+PASS i2c_nack.txt (4000 pin cycles)
+PASS usb_stuffed_token.txt (1800 pin cycles)
+PASS usb_data0.txt (1800 pin cycles)
+PASS CRC-16/USB check word through management SPI
+PASS management cancellation, dirty protection, and fault/reset (width=6 CRC=1)
+/mnt/d/Nanda/NC/asic/pio-plus/rtl/tb_tt.v:344: $finish called at 21757579662 (1ps)

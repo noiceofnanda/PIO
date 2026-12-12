@@ -9,7 +9,7 @@ different protocol after fabrication.
 ## Architecture
 
 The submitted implementation has one execution lane, 64 writable instruction
-words, four TX FIFO entries, two RX FIFO entries and a programmable CRC unit.
+words, four TX FIFO entries, eight RX FIFO entries and a programmable CRC unit.
 The engine executes on clock enables derived from the system clock. Side-set
 lets an instruction update a separate pin field, such as the serial clock,
 while shifting or sampling data. The program memory fetch uses a registered
@@ -70,7 +70,7 @@ reset. The replay passed on RTL and the signed-off routed netlist.
 The UART TX test loads the assembly program over management SPI and checks two
 8N1 frames on UO0 against a cycle trace independently checked for start and stop
 levels, LSB-first data, and 12 clock cycles per bit. The UART RX test sends
-three frames into the two-word RX FIFO, verifies the first two arrive in
+nine frames into the eight-word RX FIFO, verifies the first eight arrive in
 order, checks the sticky overrun bit, clears it, and receives another frame.
 Two USB low-speed TX examples passed on RTL and the signed-off routed netlist.
 The IN token for address 63, endpoint 0 requires exactly one stuffed bit.
@@ -86,22 +86,21 @@ netlist. Pin timing on a physical board remains to be measured.
 
 ## Layout and build provenance
 
-The verified GDS, LEF, routed netlist and SHA-256 manifest are under
-`artifacts/wire500-cap370/`. The custom GDS GitHub workflow checks and packages
-those exact files. The standard RTL workflow builds from `src/config.json`.
-The exact local layout depends on documented LibreLane/OpenROAD checkpoint
-repairs. The GitHub custom GDS workflow passed packaging, checksum verification
-and Tiny Tapeout precheck. See [physical results](physical.md) for
-the pinned flow, buffer changes and local evidence.
-[Passing GitHub run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
+The eight-entry GDS, LEF, routed netlist and SHA-256 manifest are under
+`artifacts/rx-fifo/`. The manual custom GDS workflow packages these exact
+files. The standard RTL workflow builds from `src/config.json`. See the
+[physical results](physical.md) for the checkpoint repair and local evidence.
+The official hosted precheck for the eight-entry layout is pending. The
+[earlier passing run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
+covers the archived two-entry layout.
 
 The competition organizers confirmed that `ttihp27a/custom_gds` is accepted
 without a six-hour Actions timeout or a scratch rebuild in CI. The committed
 GDS, LEF and Verilog supplied to the action must match the passing official
 `ttihp27a` precheck run. This project supplies the routed Verilog netlist for
-that input. The workflow verified all three files against `SHA256SUMS` before
-and after packaging. Use the specific run linked above as the submission
-reference.
+that input. The workflow verifies `SHA256SUMS` before packaging and checks
+that the packaged files are byte-identical. Use the passing official run
+for the exact revision submitted.
 
 The [project showcase](https://noise-of-nanda.github.io/pio-plus/) provides
 the layout preview, a direct IHP CMOS5L viewer link, and verification links.

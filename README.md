@@ -10,8 +10,9 @@ programmable CRC unit.
 
 The archived 8x4 IHP CMOS5L layout with two RX entries meets extracted timing
 at 60 MHz and passed LVS, functional gate simulation, and local and GitHub
-Tiny Tapeout precheck. This branch increases RX capacity to eight entries
-and requires fresh physical signoff.
+Tiny Tapeout precheck. The eight-entry RX layout passed local precheck,
+direct GDS LVS, extracted timing at 60 MHz, and routed gate simulation.
+Its official hosted precheck is pending.
 [Passing GitHub run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
 
 [Project showcase and 3D layout](https://noise-of-nanda.github.io/pio-plus/)
@@ -30,6 +31,7 @@ and requires fresh physical signoff.
 | [`docs/`](docs/) | User documentation, signoff evidence and design history |
 | [`scripts/`](scripts/) | Local physical build and signoff helpers |
 | [`artifacts/wire500-cap370/`](artifacts/wire500-cap370/) | Verified layout, netlist, checksums and reports |
+| [`artifacts/rx-fifo/`](artifacts/rx-fifo/) | Eight-entry RX layout and local signoff evidence |
 
 ## Start here
 

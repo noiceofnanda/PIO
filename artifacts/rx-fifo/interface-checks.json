@@ -1,0 +1,11 @@
+{
+  "scope": "Interface checks only; full DRC/LVS not included",
+  "results": {
+    "top_cell": "PASS",
+    "pins": "PASS",
+    "boundary": "PASS",
+    "layers": "PASS",
+    "cell_names": "PASS",
+    "verilog_syntax": "PASS"
+  }
+}
