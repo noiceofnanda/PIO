@@ -1,8 +1,5 @@
 *.sh text eol=lf
-artifacts/wire500-cap370/tt_um_pio_plus_v15.gds -text
-artifacts/wire500-cap370/tt_um_pio_plus_v15.lef -text
-artifacts/wire500-cap370/tt_um_pio_plus_v15.v -text
-artifacts/rx-fifo/pio_plus.gds -text
-artifacts/rx-fifo/pio_plus.lef -text
-artifacts/rx-fifo/pio_plus_netlist.v -text
-artifacts/rx-fifo/SHA256SUMS text eol=lf
+layout/pio_plus.gds -text
+layout/pio_plus.lef -text
+layout/pio_plus_netlist.v -text
+layout/SHA256SUMS text eol=lf

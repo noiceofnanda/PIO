@@ -62,7 +62,7 @@ target's returned MISO can propagate through the input synchronizer. This is
 a directed test, separate from the reported random-program mismatches.
 
 The Tiny Tapeout workflow targets 8x4 IHP CMOS5L tiles at a 16.666 ns period.
-The verified candidate in `artifacts/wire500-cap370/` passes full Tiny Tapeout
+The verified candidate in `layout/` passes full local Tiny Tapeout
 precheck, LVS, extracted timing, and functional gate simulation with IHP cell
 models. Functional simulation does not annotate routed delays. The manual
 `Package verified local GDS` workflow packages the saved files and runs
@@ -75,11 +75,11 @@ setting `SDF` to that corner's file and `CELL_MODELS` to the IHP standard-cell
 Verilog directory:
 
 ```sh
-python rtl/run_rtl.py --netlist artifacts/wire500-cap370/tt_um_pio_plus_v15.v \
+python rtl/run_rtl.py --rx-depth 8 --netlist layout/pio_plus_netlist.v \
   --sdf "$SDF" "$CELL_MODELS/sg13cmos5l_stdcell.v" "$CELL_MODELS/sg13cmos5l_udp.v"
 ```
 
-The runner enables specify paths and interconnect delays. The fast and slow
+The runner enables specify paths and interconnect delays. The archived two-entry layout's fast and slow
 routed SDF trials completed the UART, SPI, I2C, USB TX and management functional
 regression. Each run reported two missing typical values in SDF header fields
 (voltage and temperature), 17,785 unsupported conditional arcs and 1,880

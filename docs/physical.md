@@ -45,8 +45,8 @@ The fast-corner fanout report contains 150 flags against a limit of eight.
 fanout violations even though capacitance and slew pass. OpenSTA reported
 116 unannotated drivers, all named `clkload*` in the raw list, and zero
 partially unannotated drivers. LibreLane's filtering left zero entries.
-The raw [fanout report](../artifacts/wire500-cap370/fast-fanout.rpt) and
-[annotation filter log](../artifacts/wire500-cap370/fast-annotation.log) are archived.
+The raw [fanout report](https://github.com/noiceofnanda/PIO/blob/43742e49aab3e62d85e146d6682f194c0f13c365/artifacts/wire500-cap370/fast-fanout.rpt) and
+[annotation filter log](https://github.com/noiceofnanda/PIO/blob/43742e49aab3e62d85e146d6682f194c0f13c365/artifacts/wire500-cap370/fast-annotation.log) are archived.
 
 ## Build history
 

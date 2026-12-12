@@ -16,20 +16,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Verify signed-off artifact files
-        working-directory: artifacts/rx-fifo
+        working-directory: layout
         run: sha256sum --check SHA256SUMS
       - uses: TinyTapeout/tt-gds-action/custom_gds@ttihp27a
         with:
           pdk: ihp-sg13cmos5l
           top_module: tt_um_pio_plus_v15
-          gds_path: artifacts/rx-fifo/pio_plus.gds
-          lef_path: artifacts/rx-fifo/pio_plus.lef
-          verilog_path: artifacts/rx-fifo/pio_plus_netlist.v
+          gds_path: layout/pio_plus.gds
+          lef_path: layout/pio_plus.lef
+          verilog_path: layout/pio_plus_netlist.v
       - name: Verify packaged source files
         run: |
-          cmp artifacts/rx-fifo/pio_plus.gds tt_submission/tt_um_pio_plus_v15.gds
-          cmp artifacts/rx-fifo/pio_plus.lef tt_submission/tt_um_pio_plus_v15.lef
-          cmp artifacts/rx-fifo/pio_plus_netlist.v tt_submission/tt_um_pio_plus_v15.v
+          cmp layout/pio_plus.gds tt_submission/tt_um_pio_plus_v15.gds
+          cmp layout/pio_plus.lef tt_submission/tt_um_pio_plus_v15.lef
+          cmp layout/pio_plus_netlist.v tt_submission/tt_um_pio_plus_v15.v
   precheck:
     needs: gds
     runs-on: ubuntu-24.04

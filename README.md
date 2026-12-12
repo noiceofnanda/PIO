@@ -15,9 +15,9 @@ direct GDS LVS, extracted timing at 60 MHz, and routed gate simulation.
 Its official hosted precheck is pending.
 [Passing GitHub run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
 
-[Project showcase and 3D layout](https://noise-of-nanda.github.io/pio-plus/)
+[Project showcase and 3D layout](https://noiceofnanda.github.io/PIO/)
 
-![PIO-plus routed layout](artifacts/wire500-cap370/layout.png)
+![PIO-plus routed layout](layout/layout.png)
 
 ## Repository map
 
@@ -30,8 +30,7 @@ Its official hosted precheck is pending.
 | [`test/`](test/) | Tiny Tapeout gate-test entry point |
 | [`docs/`](docs/) | User documentation, signoff evidence and design history |
 | [`scripts/`](scripts/) | Local physical build and signoff helpers |
-| [`artifacts/wire500-cap370/`](artifacts/wire500-cap370/) | Verified layout, netlist, checksums and reports |
-| [`artifacts/rx-fifo/`](artifacts/rx-fifo/) | Eight-entry RX layout and local signoff evidence |
+| [`layout/`](layout/) | Eight-entry RX layout and local signoff evidence |
 
 ## Start here
 

@@ -8,32 +8,32 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><a href="#top" class="brand">PIO<span>+</span></a><nav aria-label="Project"><a href="#layout">Layout</a><a href="#evidence">Verification</a><a href="https://github.com/noise-of-nanda/pio-plus">Source</a></nav></header>
+  <header><a href="#top" class="brand">PIO<span>+</span></a><nav aria-label="Project"><a href="#layout">Layout</a><a href="#evidence">Verification</a><a href="https://github.com/noiceofnanda/PIO">Source</a></nav></header>
   <main id="top">
     <section class="hero" aria-labelledby="title">
       <p class="eyebrow">TINY TAPEOUT / IHP CMOS5L</p>
       <h1 id="title">PIO-plus</h1>
       <p class="lead">A programmable ASIC for cycle-timed serial protocols. Load a program over SPI, then let the chip drive and sample the pins.</p>
       <a class="button" href="#layout">Explore the layout</a>
-      <a class="secondary" href="https://github.com/noise-of-nanda/pio-plus/blob/main/docs/submission.md">Read the design write-up</a>
+      <a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/docs/submission.md">Read the design write-up</a>
     </section>
     <section id="layout" aria-labelledby="layout-heading">
       <div class="section-head"><h2 id="layout-heading">Routed layout</h2><p>8 × 4 tiles · 1724.16 × 710.64 µm</p></div>
       <figure><a href="layout.png"><img src="layout.png" width="1000" height="412" alt="KLayout render of the routed PIO-plus chip, showing the dense standard-cell logic and metal routing"></a></figure>
       <div class="actions">
-        <a class="button" href="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&amp;model=https%3A%2F%2Fraw.githubusercontent.com%2Fnoise-of-nanda%2Fpio-plus%2F6e7d7f74ee8045a787b78e880905adf9eae2c17c%2Fartifacts%2Fwire500-cap370%2Ftt_um_pio_plus_v15.gds">Open interactive 3D viewer</a>
-        <a class="secondary" href="https://raw.githubusercontent.com/noise-of-nanda/pio-plus/6e7d7f74ee8045a787b78e880905adf9eae2c17c/artifacts/wire500-cap370/tt_um_pio_plus_v15.gds">Download verified GDS</a>
+        <a class="button" href="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&amp;model=https%3A%2F%2Fraw.githubusercontent.com%2Fnoiceofnanda%2FPIO%2Fmain%2Flayout%2Fpio_plus.gds">Open interactive 3D viewer</a>
+        <a class="secondary" href="https://raw.githubusercontent.com/noiceofnanda/PIO/main/layout/pio_plus.gds">Download verified GDS</a>
       </div>
       <p class="note">The 3D viewer loads the full layout and needs WebGL. The image opens at full resolution.</p>
     </section>
     <section id="evidence" aria-labelledby="evidence-heading">
       <h2 id="evidence-heading">Verification</h2>
-      <dl><div><dt>System clock</dt><dd>60 MHz</dd></div><div><dt>Worst setup slack</dt><dd>+1.125 ns</dd></div><div><dt>Worst hold slack</dt><dd>+0.043 ns</dd></div><div><dt>Local precheck</dt><dd>10 / 10</dd></div></dl>
-      <p>The verified layout passed LVS and the official GitHub precheck. Functional simulation on the routed netlist covers UART TX and RX recovery, SPI, I²C, and two fixed-length USB low-speed TX packets.</p>
-      <div class="actions"><a class="secondary" href="https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149">Passing GDS workflow</a><a class="secondary" href="https://github.com/noise-of-nanda/pio-plus/blob/main/docs/physical.md">Physical reports</a><a class="secondary" href="https://github.com/noise-of-nanda/pio-plus/blob/main/artifacts/wire500-cap370/usb-gate-regression.log">Gate regression</a></div>
+      <dl><div><dt>System clock</dt><dd>60 MHz</dd></div><div><dt>Worst setup slack</dt><dd>+1.697 ns</dd></div><div><dt>Worst hold slack</dt><dd>+0.019 ns</dd></div><div><dt>Local precheck</dt><dd>10 / 10</dd></div></dl>
+      <p>The verified layout passed direct GDS LVS and all ten local prechecks. The official hosted precheck is pending. Functional simulation on the routed netlist covers UART TX and RX recovery, SPI, I²C, and two fixed-length USB low-speed TX packets.</p>
+      <div class="actions"><a class="secondary" href="https://github.com/noiceofnanda/PIO/actions/workflows/local-gds.yaml">Official precheck workflow</a><a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/docs/physical.md">Physical reports</a><a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/layout/routed-gates.log">Gate regression</a></div>
     </section>
-    <section aria-labelledby="engine-heading"><h2 id="engine-heading">One engine, different programs</h2><p>PIO-plus uses a 16-bit instruction set, 64 writable program words, buffered TX and RX, and programmable pin control. The management SPI port loads a program and exchanges data. The program controls which pins are driven, when they change, and when the engine samples them.</p><a class="secondary" href="https://github.com/noise-of-nanda/pio-plus/tree/main/model/asm">Browse assembly examples</a></section>
+    <section aria-labelledby="engine-heading"><h2 id="engine-heading">One engine, different programs</h2><p>PIO-plus uses a 16-bit instruction set, 64 writable program words, four TX words and eight RX words, and programmable pin control. The management SPI port loads a program and exchanges data. The program controls which pins are driven, when they change, and when the engine samples them.</p><a class="secondary" href="https://github.com/noiceofnanda/PIO/tree/main/model/asm">Browse assembly examples</a></section>
   </main>
-  <footer><a href="https://github.com/noise-of-nanda/pio-plus">PIO-plus on GitHub</a></footer>
+  <footer><a href="https://github.com/noiceofnanda/PIO">PIO-plus on GitHub</a></footer>
 </body>
 </html>

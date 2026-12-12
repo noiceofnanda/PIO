@@ -4,5 +4,3 @@ __pycache__/
 /runs/
 /tt/
 /artifacts/*
-!/artifacts/wire500-cap370/
-/artifacts/wire500-cap370/signoff.log
