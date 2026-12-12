@@ -28,7 +28,7 @@ files. The official hosted precheck for this revision is pending.
 | Tiny Tapeout precheck | All ten local checks and official GitHub precheck passed |
 | Gate simulation | Functional regression passed; fast and slow SDF trials were partially annotated |
 
-Verified submission candidate: `artifacts/wire500-cap370/`. It passes all
+The archived two-entry layout passed all
 ten Tiny Tapeout prechecks, LVS, the routed functional regression, and
 extracted setup and hold at 16.666 ns with +1.1246 ns and +0.0430 ns worst
 slack, respectively. Capacitance, slew, router DRC, antenna and disconnected
@@ -45,12 +45,12 @@ The fast-corner fanout report contains 150 flags against a limit of eight.
 fanout violations even though capacitance and slew pass. OpenSTA reported
 116 unannotated drivers, all named `clkload*` in the raw list, and zero
 partially unannotated drivers. LibreLane's filtering left zero entries.
-The raw [fanout report](https://github.com/noiceofnanda/PIO/blob/43742e49aab3e62d85e146d6682f194c0f13c365/artifacts/wire500-cap370/fast-fanout.rpt) and
-[annotation filter log](https://github.com/noiceofnanda/PIO/blob/43742e49aab3e62d85e146d6682f194c0f13c365/artifacts/wire500-cap370/fast-annotation.log) are archived.
+The raw fanout report and
+annotation filter log are archived.
 
 ## Build history
 
-The sections below describe intermediate runs. Status statements there refer to those runs. Only the final `wire500-cap370` artifacts are distributed.
+The sections below describe intermediate runs. Status statements there refer to those runs. The original two-entry build files are stored in a local backup.
 
 The precheck on the earlier NOR4 GDS ended with SIGHUP and produced no
 final result. Its log is `/home/noice/pio-asic/fetch-onehot/nor4-precheck.log`.

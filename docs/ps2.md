@@ -49,7 +49,7 @@ simulation, add `--netlist` and the IHP cell model files as described in the
 [RTL guide](rtl.md).
 
 The demo passed in all four RTL configurations and in functional simulation
-of the signed-off netlist. [Routed test log](https://github.com/noiceofnanda/PIO/blob/43742e49aab3e62d85e146d6682f194c0f13c365/artifacts/wire500-cap370/ps2-gate-regression.log)
+of the signed-off netlist. [Routed test log](../layout/routed-gates.log)
 
 This demo covers digital receive behavior in simulation. It does not implement
 host-to-device transmission, clock inhibition, or physical interface circuitry.
