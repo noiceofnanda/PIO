@@ -1,0 +1,6 @@
+ECO10 — 29 December 2026
+LVS evidence only. Foundry DRC and full precheck are separate jobs.
+Use sha256sum -c LVS.sha256 in the ECO10 directory. GDS and schematic.cdl are in the original ECO10 archive.
+KLayout CLI 0.30.0 ran the unmodified IHP deep-mode deck. It saved the comparison database but returned 1 at flag_missing_ports, which requires >=0.30.2. See deep-lvs.log.
+The separate ports.py step uses KLayout Python 0.30.14 and the original comparison database. It verifies all 36 circuit pairs, restores schematic name case from the original CDL (SPICE uppercased names), requires exactly 45 ports with exact matching nets and runs flag_missing_ports. See ports.log. No GDS edits.
+Recheck with PYTHONPATH=$PWD/precheck-python python ports.py from ECO10 with the saved dependencies.

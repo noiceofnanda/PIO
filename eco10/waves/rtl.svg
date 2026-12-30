@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 365" font-family="DejaVu Sans,sans-serif"><rect width="1100" height="365" fill="#101f33"/>
+<text x="27" y="36" font-size="21" fill="#ebf4ff">SPI mode 0   /   0x8F00                       UART TX   /   0xA5  ·  8N1</text>
+<rect x="413.26" y="56" width="341.76" height="248" fill="#1b3649"/>
+<path d="M150.0 55v249" stroke="#385065"/>
+<text x="145.0" y="328" font-size="13" fill="#ebf4ff">0</text>
+<path d="M256.8 55v249" stroke="#385065"/>
+<text x="251.8" y="328" font-size="13" fill="#ebf4ff">20</text>
+<path d="M363.61 55v249" stroke="#385065"/>
+<text x="358.61" y="328" font-size="13" fill="#ebf4ff">40</text>
+<path d="M470.41 55v249" stroke="#385065"/>
+<text x="465.41" y="328" font-size="13" fill="#ebf4ff">60</text>
+<path d="M577.22 55v249" stroke="#385065"/>
+<text x="572.22" y="328" font-size="13" fill="#ebf4ff">80</text>
+<path d="M684.02 55v249" stroke="#385065"/>
+<text x="679.02" y="328" font-size="13" fill="#ebf4ff">100</text>
+<path d="M790.83 55v249" stroke="#385065"/>
+<text x="785.83" y="328" font-size="13" fill="#ebf4ff">120</text>
+<path d="M897.63 55v249" stroke="#385065"/>
+<text x="892.63" y="328" font-size="13" fill="#ebf4ff">140</text>
+<path d="M1004.43 55v249" stroke="#385065"/>
+<text x="999.43" y="328" font-size="13" fill="#ebf4ff">160</text>
+<text x="27" y="328" font-size="14" fill="#ebf4ff">Time (µs)</text>
+<text x="26" y="93" font-size="15" fill="#64dbd2">CS (active low)</text>
+<path d="M125 74H150.0V99H1040.0V74H1065" fill="none" stroke="#64dbd2" stroke-width="2.5"/>
+<text x="26" y="157" font-size="15" fill="#64dbd2">SCLK</text>
+<path d="M125 163H185.6V138H212.3V163H239.0V138H265.7V163H292.4V138H319.1V163H345.8V138H372.5V163H399.2V138H425.9V163H452.6V138H479.3V163H506.0V138H532.7V163H559.4V138H586.1V163H612.8V138H639.5V163H666.2V138H692.9V163H719.6V138H746.3V163H773.0V138H799.7V163H826.4V138H853.1V163H879.8V138H906.5V163H933.2V138H959.9V163H986.6V138H1013.3V163H1065" fill="none" stroke="#64dbd2" stroke-width="2.5"/>
+<text x="26" y="221" font-size="15" fill="#64dbd2">MOSI</text>
+<path d="M125 227H167.8V202H221.2V227H381.4V202H595.0V227H1065" fill="none" stroke="#64dbd2" stroke-width="2.5"/>
+<text x="26" y="285" font-size="15" fill="#ffc46b">UART TX</text>
+<path d="M125 266H413.26V291H447.44V266H481.61V291H515.79V266H549.97V291H618.32V266H652.49V291H686.67V266H1065" fill="none" stroke="#ffc46b" stroke-width="2.5"/>
+<text x="181.6" y="189" font-size="12" fill="#ebf4ff">1</text>
+<text x="235.0" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="288.4" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="341.8" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="395.2" y="189" font-size="12" fill="#ebf4ff">1</text>
+<text x="448.6" y="189" font-size="12" fill="#ebf4ff">1</text>
+<text x="502.0" y="189" font-size="12" fill="#ebf4ff">1</text>
+<text x="555.4" y="189" font-size="12" fill="#ebf4ff">1</text>
+<text x="608.8" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="662.2" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="715.6" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="769.0" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="822.4" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="875.8" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="929.2" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="982.6" y="189" font-size="12" fill="#ebf4ff">0</text>
+<text x="426.35" y="254" font-size="13" fill="#ffc46b">S</text>
+<text x="460.53" y="254" font-size="13" fill="#ffc46b">1</text>
+<text x="494.7" y="254" font-size="13" fill="#ffc46b">0</text>
+<text x="528.88" y="254" font-size="13" fill="#ffc46b">1</text>
+<text x="563.05" y="254" font-size="13" fill="#ffc46b">0</text>
+<text x="597.23" y="254" font-size="13" fill="#ffc46b">0</text>
+<text x="631.41" y="254" font-size="13" fill="#ffc46b">1</text>
+<text x="665.58" y="254" font-size="13" fill="#ffc46b">0</text>
+<text x="699.76" y="254" font-size="13" fill="#ffc46b">1</text>
+<text x="733.93" y="254" font-size="13" fill="#ffc46b">P</text>
+<text x="150" y="352" font-size="13" fill="#b4c7dd">Time relative to CS assertion   ·   S = start, P = stop   ·   shaded region = UART frame</text>
+</svg>

@@ -1,3 +1,5 @@
+> Historical V1 documentation. For ECO10 use the [V2 guide](eco10.md) and [repository overview](../README.md).
+
 ﻿# PIO-plus physical signoff
 
 ## Eight-word RX candidate

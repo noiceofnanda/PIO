@@ -1,0 +1,235 @@
+OpenROAD 26Q4-4713-gc17e13f496 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+Found 135 unannotated drivers.
+ clkload0/Y
+ clkload1/Y
+ clkload10/Y
+ clkload100/Y
+ clkload101/Y
+ clkload102/Y
+ clkload103/Y
+ clkload104/Y
+ clkload105/Y
+ clkload106/Y
+ clkload107/Y
+ clkload108/Y
+ clkload109/Y
+ clkload11/Y
+ clkload110/Y
+ clkload111/Y
+ clkload112/Y
+ clkload113/Y
+ clkload114/Y
+ clkload115/Y
+ clkload116/Y
+ clkload117/Y
+ clkload118/Y
+ clkload119/Y
+ clkload12/Y
+ clkload120/Y
+ clkload121/Y
+ clkload122/Y
+ clkload123/Y
+ clkload124/Y
+ clkload125/Y
+ clkload126/Y
+ clkload127/Y
+ clkload128/Y
+ clkload129/Y
+ clkload13/Y
+ clkload130/Y
+ clkload131/Y
+ clkload132/Y
+ clkload133/Y
+ clkload134/Y
+ clkload14/Y
+ clkload15/Y
+ clkload16/Y
+ clkload17/Y
+ clkload18/Y
+ clkload19/Y
+ clkload2/Y
+ clkload20/Y
+ clkload21/Y
+ clkload22/Y
+ clkload23/Y
+ clkload24/Y
+ clkload25/Y
+ clkload26/Y
+ clkload27/Y
+ clkload28/Y
+ clkload29/Y
+ clkload3/Y
+ clkload30/Y
+ clkload31/Y
+ clkload32/Y
+ clkload33/Y
+ clkload34/Y
+ clkload35/Y
+ clkload36/Y
+ clkload37/Y
+ clkload38/Y
+ clkload39/Y
+ clkload4/Y
+ clkload40/Y
+ clkload41/Y
+ clkload42/Y
+ clkload43/Y
+ clkload44/Y
+ clkload45/Y
+ clkload46/Y
+ clkload47/Y
+ clkload48/Y
+ clkload49/Y
+ clkload5/Y
+ clkload50/Y
+ clkload51/Y
+ clkload52/Y
+ clkload53/Y
+ clkload54/Y
+ clkload55/Y
+ clkload56/Y
+ clkload57/Y
+ clkload58/Y
+ clkload59/Y
+ clkload6/Y
+ clkload60/Y
+ clkload61/Y
+ clkload62/Y
+ clkload63/Y
+ clkload64/Y
+ clkload65/Y
+ clkload66/Y
+ clkload67/Y
+ clkload68/Y
+ clkload69/Y
+ clkload7/Y
+ clkload70/Y
+ clkload71/Y
+ clkload72/Y
+ clkload73/Y
+ clkload74/Y
+ clkload75/Y
+ clkload76/Y
+ clkload77/Y
+ clkload78/Y
+ clkload79/Y
+ clkload8/Y
+ clkload80/Y
+ clkload81/Y
+ clkload82/Y
+ clkload83/Y
+ clkload84/Y
+ clkload85/Y
+ clkload86/Y
+ clkload87/Y
+ clkload88/Y
+ clkload89/Y
+ clkload9/Y
+ clkload90/Y
+ clkload91/Y
+ clkload92/Y
+ clkload93/Y
+ clkload94/Y
+ clkload95/Y
+ clkload96/Y
+ clkload97/Y
+ clkload98/Y
+ clkload99/Y
+Found 0 partially unannotated drivers.
+Startpoint: _44519_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _44520_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.67    0.67   clock network delay (propagated)
+   0.00    0.67 ^ _44519_/CLK (sg13cmos5l_dfrbpq_1)
+   0.17    0.84 ^ _44519_/Q (sg13cmos5l_dfrbpq_1)
+   0.07    0.91 v _28488_/Y (sg13cmos5l_nor3_1)
+   0.07    0.97 v _35574_/X (sg13cmos5l_xor2_1)
+   0.05    1.02 ^ _35577_/Y (sg13cmos5l_nand3_1)
+   0.06    1.08 v _35578_/Y (sg13cmos5l_a21oi_1)
+   0.00    1.08 v _44520_/D (sg13cmos5l_dfrbpq_1)
+           1.08   data arrival time
+
+   0.00    0.00   clock clk (rise edge)
+   0.70    0.70   clock network delay (propagated)
+   0.25    0.95   clock uncertainty
+  -0.02    0.93   clock reconvergence pessimism
+           0.93 ^ _44520_/CLK (sg13cmos5l_dfrbpq_1)
+  -0.04    0.89   library hold time
+           0.89   data required time
+---------------------------------------------------------
+           0.89   data required time
+          -1.08   data arrival time
+---------------------------------------------------------
+           0.20   slack (MET)
+
+
+Startpoint: ena (input port clocked by clk)
+Endpoint: _44244_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (propagated)
+   3.33    3.33 ^ input external delay
+   0.00    3.33 ^ ena (in)
+   0.34    3.67 ^ _21406_/X (sg13cmos5l_and2_1)
+   0.28    3.95 ^ _21432_/X (sg13cmos5l_and2_1)
+   0.29    4.25 ^ _24543_/X (sg13cmos5l_and4_1)
+   0.59    4.83 v _24745_/Y (sg13cmos5l_nand3_1)
+   0.28    5.11 v _28521_/X (sg13cmos5l_and4_1)
+   0.24    5.35 v _28528_/X (sg13cmos5l_or4_1)
+   0.23    5.58 ^ _28529_/Y (sg13cmos5l_nor2_1)
+   0.23    5.81 v _28532_/Y (sg13cmos5l_nand2_1)
+   0.24    6.05 v _29059_/Y (sg13cmos5l_nand2b_1)
+   0.23    6.27 ^ _29205_/Y (sg13cmos5l_nor2b_1)
+   0.40    6.67 ^ _33266_/X (sg13cmos5l_and4_1)
+   0.15    6.82 ^ _34254_/Y (sg13cmos5l_nand2b_1)
+   0.21    7.03 ^ _34256_/Y (sg13cmos5l_nor2b_1)
+   0.28    7.31 ^ place7237/X (sg13cmos5l_buf_1)
+   0.29    7.61 ^ place7236/X (sg13cmos5l_buf_1)
+   0.29    7.90 ^ _34325_/X (sg13cmos5l_mux2_1)
+   0.22    8.12 ^ place7166/X (sg13cmos5l_buf_1)
+   0.08    8.20 v _34649_/Y (sg13cmos5l_nor2_1)
+   0.13    8.33 ^ _34657_/Y (sg13cmos5l_a21oi_1)
+   0.14    8.47 v _34744_/Y (sg13cmos5l_a221oi_1)
+   0.16    8.63 ^ _34745_/Y (sg13cmos5l_a21oi_1)
+   0.08    8.71 v _34746_/Y (sg13cmos5l_o21ai_1)
+   0.10    8.80 ^ _34747_/Y (sg13cmos5l_a21oi_1)
+   0.34    9.14 ^ _34748_/X (sg13cmos5l_mux2_1)
+   0.14    9.28 v _34991_/Y (sg13cmos5l_o21ai_1)
+   0.40    9.68 v hold10698/X (sg13cmos5l_dlygate4sd3_1)
+   0.00    9.68 v _44244_/D (sg13cmos5l_dfrbpq_1)
+           9.68   data arrival time
+
+  16.67   16.67   clock clk (rise edge)
+   0.69   17.36   clock network delay (propagated)
+  -0.25   17.11   clock uncertainty
+   0.00   17.11   clock reconvergence pessimism
+          17.11 ^ _44244_/CLK (sg13cmos5l_dfrbpq_1)
+  -0.12   16.99   library setup time
+          16.99   data required time
+---------------------------------------------------------
+          16.99   data required time
+          -9.68   data arrival time
+---------------------------------------------------------
+           7.31   slack (MET)
+
+
+worst slack max 7.31
+worst slack min 0.20
+tns max 0.00
+tns min 0.00
+Design area 584560 um^2 48% utilization.
+SETUP_SANITY 1
+DESIGN_ROUTED 1

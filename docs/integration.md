@@ -1,3 +1,5 @@
+> Historical V1 documentation. For ECO10 use the [V2 guide](eco10.md) and [repository overview](../README.md).
+
 # v15 integration closure
 
 The Python host model now uses one live program store and a shadow configuration. Writing program memory requires stopped execution and sets PROGRAM_DIRTY. RUN rejects a dirty image. Successful APPLY validates the configuration and claim, clears dirty, resets the datapath and FIFOs, and stays stopped. A failed APPLY preserves the edited image and prior live configuration. RESET preserves the program and dirty flag. Power loss requires reloading the program.

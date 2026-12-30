@@ -150,24 +150,27 @@ def fixture(path, i2c=False, nack=None, uart=False, usb_raw=None, spi_divider=3,
             print(f"{value:x}", file=output)
 
 
-def run(netlist=None, cell_models=(), sdf=None, demo_args=()):
+def write_fixtures(work):
+    fixture(work / "spi.txt", i2c=False)
+    fixture(work / "spi_div1.txt", spi_divider=1)
+    fixture(work / "uart_tx.txt", uart=True)
+    uart_rx_config(work / "uart_rx.txt")
+    ps2_rx_config(work / "ps2_rx.txt")
+    fixture(work / "i2c.txt", i2c=True)
+    fixture(work / "i2c_nack.txt", i2c=True, nack="addr:A0")
+    fixture(work / "i2c_write.txt", i2c_write=True)
+    fixture(work / "i2c_write_nack.txt", i2c_write=True, nack="address")
+    # IN token for address 63, endpoint 0. The six address ones force stuffing.
+    field = 0x03F
+    stuffed_token = usb.packet(0x69, field | (usb.crc5_token(field) << 11))
+    assert len(usb.expected(stuffed_token)) == (32 + 1 + 3) * 20
+    fixture(work / "usb_stuffed_token.txt", usb_raw=stuffed_token)
+    fixture(work / "usb_data0.txt", usb_raw=usb.packet(0xC3, 0))
+
+def run(netlist=None, cell_models=(), sdf=None, demo_args=(), dual_gates=False):
     with TemporaryDirectory(prefix="pio-rtl-") as directory:
         work = Path(directory)
-        fixture(work / "spi.txt", i2c=False)
-        fixture(work / "spi_div1.txt", spi_divider=1)
-        fixture(work / "uart_tx.txt", uart=True)
-        uart_rx_config(work / "uart_rx.txt")
-        ps2_rx_config(work / "ps2_rx.txt")
-        fixture(work / "i2c.txt", i2c=True)
-        fixture(work / "i2c_nack.txt", i2c=True, nack="addr:A0")
-        fixture(work / "i2c_write.txt", i2c_write=True)
-        fixture(work / "i2c_write_nack.txt", i2c_write=True, nack="address")
-        # IN token for address 63, endpoint 0. The six address ones force stuffing.
-        field = 0x03F
-        stuffed_token = usb.packet(0x69, field | (usb.crc5_token(field) << 11))
-        assert len(usb.expected(stuffed_token)) == (32 + 1 + 3) * 20
-        fixture(work / "usb_stuffed_token.txt", usb_raw=stuffed_token)
-        fixture(work / "usb_data0.txt", usb_raw=usb.packet(0xC3, 0))
+        write_fixtures(work)
         sources = sorted((ROOT / "src").glob("*.v"))
         exe = work / "sim.vvp"
         if netlist:
@@ -178,6 +181,10 @@ def run(netlist=None, cell_models=(), sdf=None, demo_args=()):
                            cwd=work, check=True)
             annotation = ['-sdf-warn', f'+sdf={sdf}'] if sdf else []
             subprocess.run(["vvp", str(exe), *annotation, *demo_args], cwd=work, check=True)
+            if dual_gates:
+                for case in ("+dual", "+stress"):
+                    subprocess.run(["vvp", str(exe), *annotation, *demo_args, case],
+                                   cwd=work, check=True)
             return
         subprocess.run(["iverilog", "-g2012", "-s", "tb_pc_next", "-o", str(exe),
                         str(ROOT / "src/pio_pc_next.v"), str(ROOT / "rtl/tb_pc_next.v")],
@@ -200,6 +207,8 @@ if __name__ == "__main__":
     parser.add_argument("--rx-depth", type=int, choices=(2, 8), help="RX depth of the supplied netlist (default: 2)")
     parser.add_argument("--sdf", type=lambda path: Path(path).resolve())
     demos = parser.add_mutually_exclusive_group()
+    demos.add_argument("--dual-gates", action="store_true",
+                       help="also exercise concurrent operation and FIFO stress on a V2 netlist")
     demos.add_argument("--ps2-only", action="store_true", help="run the PS/2 fixture only")
     demos.add_argument("--switch-demo", action="store_true", help="run SPI, then reload PS/2 without reset")
     demos.add_argument("--usb-only", action="store_true", help="run the low-speed USB TX fixtures")
@@ -220,6 +229,8 @@ if __name__ == "__main__":
         if not args.netlist:
             parser.error('--rx-depth requires --netlist')
         demo_args.append(f'+rx_depth={args.rx_depth}')
-    run(args.netlist, args.cell_models, args.sdf, demo_args)
+    if args.dual_gates and (not args.netlist or args.waveform):
+        parser.error("--dual-gates requires a netlist and separate runs for waveform capture")
+    run(args.netlist, args.cell_models, args.sdf, demo_args, args.dual_gates)
 
 

@@ -4,3 +4,8 @@ __pycache__/
 /runs/
 /tt/
 /artifacts/*
+
+# Local simulation output in progress
+/eco10/waves/dual.vcd
+/eco10/logs/dual.log
+/eco10/logs/protocols.log

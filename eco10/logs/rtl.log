@@ -1,0 +1,61 @@
+seed 0
+PASS 3000 cycles
+/workspace/scratch/1225a41034ba/PIO/rtl/tb_lock.v:37: $finish called at 31370000 (1ps)
+seed 1
+PASS 3000 cycles
+/workspace/scratch/1225a41034ba/PIO/rtl/tb_lock.v:37: $finish called at 31370000 (1ps)
+seed 2
+PASS 3000 cycles
+/workspace/scratch/1225a41034ba/PIO/rtl/tb_lock.v:37: $finish called at 31370000 (1ps)
+seed 3
+PASS 3000 cycles
+/workspace/scratch/1225a41034ba/PIO/rtl/tb_lock.v:37: $finish called at 31370000 (1ps)
+PASS CRC comparisons: 65536
+rtl/tb_crc_parallel.v:47: $finish called at 77827 (1s)
+PASS: 24576 PC cases for 32-word memory
+PASS: 98304 PC cases for 64-word memory
+/workspace/scratch/1225a41034ba/PIO/rtl/tb_pc_next.v:67: $finish called at 98304000 (1ps)
+PASS spi.txt (400 pin cycles)
+PASS spi_div1.txt (400 pin cycles)
+PASS uart_tx.txt (400 pin cycles)
+PASS UART RX overrun, FIFO order, sticky clear and recovery
+PASS PS/2 RX valid bytes, parity/stop rejection and recovery
+PASS i2c_write.txt (4000 pin cycles)
+PASS i2c_write_nack.txt (4000 pin cycles)
+PASS i2c.txt (4000 pin cycles)
+PASS i2c_nack.txt (4000 pin cycles)
+PASS usb_stuffed_token.txt (1800 pin cycles)
+PASS usb_data0.txt (1800 pin cycles)
+PASS CRC-16/USB check word through management SPI
+PASS management cancellation, dirty protection, and fault/reset (width=6 CRC=1)
+/workspace/scratch/1225a41034ba/PIO/rtl/tb_tt.v:443: $finish called at 21757579662 (1ps)
+PASS spi.txt (400 pin cycles)
+PASS spi_div1.txt (400 pin cycles)
+PASS uart_tx.txt (400 pin cycles)
+PASS UART RX overrun, FIFO order, sticky clear and recovery
+PASS PS/2 RX valid bytes, parity/stop rejection and recovery
+PASS i2c_write.txt (4000 pin cycles)
+PASS i2c_write_nack.txt (4000 pin cycles)
+PASS i2c.txt (4000 pin cycles)
+PASS i2c_nack.txt (4000 pin cycles)
+PASS management cancellation, dirty protection, and fault/reset (width=6 CRC=0)
+/workspace/scratch/1225a41034ba/PIO/rtl/tb_tt.v:443: $finish called at 16258366306 (1ps)
+PASS spi.txt (400 pin cycles)
+PASS spi_div1.txt (400 pin cycles)
+PASS uart_tx.txt (400 pin cycles)
+PASS UART RX overrun, FIFO order, sticky clear and recovery
+PASS PS/2 RX valid bytes, parity/stop rejection and recovery
+PASS i2c_write.txt (4000 pin cycles)
+PASS i2c_write_nack.txt (4000 pin cycles)
+PASS CRC-16/USB check word through management SPI
+PASS management cancellation, dirty protection, and fault/reset (width=5 CRC=1)
+/workspace/scratch/1225a41034ba/PIO/rtl/tb_tt.v:483: $finish called at 12040685020 (1ps)
+PASS spi.txt (400 pin cycles)
+PASS spi_div1.txt (400 pin cycles)
+PASS uart_tx.txt (400 pin cycles)
+PASS UART RX overrun, FIFO order, sticky clear and recovery
+PASS PS/2 RX valid bytes, parity/stop rejection and recovery
+PASS i2c_write.txt (4000 pin cycles)
+PASS i2c_write_nack.txt (4000 pin cycles)
+PASS management cancellation, dirty protection, and fault/reset (width=5 CRC=0)
+/workspace/scratch/1225a41034ba/PIO/rtl/tb_tt.v:483: $finish called at 11273949024 (1ps)

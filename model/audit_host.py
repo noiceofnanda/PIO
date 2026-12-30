@@ -32,6 +32,20 @@ def peek(host, address):
 
 
 class Host(unittest.TestCase):
+    def test_full_scope_status_uses_wrap_bank(self):
+        host = device('nop', Cfg(mem_words=64))
+        write(host, CONTROL, STOP)
+        write(host, 0x10, 0x0fe0)
+        write(host, 0x11, 0x60)
+        write(host, CONTROL, APPLY)
+        self.assertEqual(peek(host, STATUS), 0x56)
+
+    def test_assembler_rejections(self):
+        for source in ('wait 1 pin 32','wait 2 pin 0','wait 1 flag 0',
+                       'pull garbage','set x, 1, 2','x: nop\nx: nop'):
+            with self.assertRaises(ValueError, msg=source):
+                assemble(source,Cfg())
+
     def test_incomplete_read_and_snapshot_while_engine_pushes(self):
         host = device('push block')
         engine = host.adapter.engine

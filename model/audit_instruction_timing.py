@@ -164,7 +164,11 @@ def findings():
     print('F3 open-drain reset latch and first drive fault:', hex(adapter.engine.out_lat), fabric.fault_bits[0])
 
     for source in ('wait 1 flag 0', 'wait 2 pin 0', 'wait 1 pin 32'):
-        words, _, _ = assemble(source, Cfg())
+        try:
+            words, _, _ = assemble(source, Cfg())
+        except ValueError:
+            print('F4 rejected:', source)
+            continue
         print('F4 accepted:', source, hex(words[0]))
         try:
             Engine(words, Cfg()).step(0)

@@ -1,4 +1,4 @@
-name: Harden from RTL
+name: Experimental fresh RTL hardening (separate from ECO10)
 
 on:
   workflow_dispatch:

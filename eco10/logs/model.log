@@ -1,0 +1,128 @@
+== unit + system tests (all test*.py): OK
+   Ran 112 tests in 1.176s
+   
+   OK
+== legacy I2C harness (run_tests.py): OK
+      min timing (us): tLOW=5.50, tHIGH=5.00, tSUDAT=3.00, tHDDAT=1.00, tHDSTA=4.50, tSUSTO=5.50, period=10.50
+      first result word at 206 us
+   ALL I2C PASS
+== legacy SPI harness (run_spi.py): OK
+   CS fall -> first SCK rise = 133 ns | last SCK fall -> CS rise = 100 ns
+   CS high between transactions = [167, 167] ns | one transaction (CS low) = 3333 ns
+   MOSI change -> SCK rise (setup) min = 67 ns | SCK rise -> next MOSI change (hold) min = 133 ns
+F1 fault before/after clear/next cycle: 4 0 4
+F2 rejected switch: cannot change memory size when switching program claim: 2 enabled: True
+F3 open-drain reset latch and first drive fault: 0x100 8
+F4 rejected: wait 1 flag 0
+F4 rejected: wait 2 pin 0
+F4 rejected: wait 1 pin 32
+F5 bank crossing accepted: nop PC: 33 dirs: 0x100
+F5 bank crossing accepted: out pc, 6 PC: 33 dirs: 0x100
+F6 raw 0x2020 AssertionError
+F6 raw 0x4081 KeyError
+F6 raw 0x60c1 retires
+F6 raw 0x8001 retires
+F6 raw 0xa004 retires
+F6 raw 0xa018 retires
+F6 raw 0xc060 retires
+F6 raw 0xe0a1 KeyError
+opcode 0 retires 8192
+opcode 1 AssertionError 6144
+opcode 1 retires 1024
+opcode 1 stall 1024
+opcode 2 KeyError 3072
+opcode 2 retires 5120
+opcode 3 ValueError 3840
+opcode 3 retires 4352
+opcode 4 retires 6144
+opcode 4 stall 2048
+opcode 5 retires 8192
+opcode 6 retires 8192
+opcode 7 KeyError 3072
+opcode 7 retires 5120
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 8.193s
+
+OK
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.210s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.484s
+
+OK
+I2C variable length=1 div=1 stretch=0: 32 words, wrap after STOP at system cycle 866
+I2C variable length=1 div=3 stretch=25: 32 words, wrap after STOP at system cycle 2391
+I2C variable length=2 div=1 stretch=0: 32 words, wrap after STOP at system cycle 1078
+I2C variable length=2 div=3 stretch=25: 32 words, wrap after STOP at system cycle 2973
+I2C variable length=3 div=1 stretch=0: 32 words, wrap after STOP at system cycle 1290
+I2C variable length=3 div=3 stretch=25: 32 words, wrap after STOP at system cycle 3555
+I2C variable length=8 div=1 stretch=0: 32 words, wrap after STOP at system cycle 2350
+I2C variable length=8 div=3 stretch=25: 32 words, wrap after STOP at system cycle 6465
+wait 1 pin 0 [(0, 1, 0, 0, 0), (0, 1, 0, 0, 0), (1, 1, 2, 0, 0), (1, 1, 1, 0, 0), (1, 1, 0, 0, 0), (2, 0, 0, 0, 0)]
+out x, 1 [(0, 1, 0, 0, 0), (0, 1, 0, 0, 0), (1, 1, 2, 1, 0), (1, 1, 1, 1, 0), (1, 1, 0, 1, 0), (2, 0, 0, 1, 0)]
+in pins, 1 [(0, 1, 0, 0, 0), (0, 1, 0, 0, 0), (1, 1, 2, 0, 0), (1, 1, 1, 0, 0), (1, 1, 0, 0, 0), (2, 0, 0, 0, 0)]
+I2C div=1 stretch=0: 32 words; wrap after STOP at system cycle 1074
+I2C div=1 stretch=25: 32 words; wrap after STOP at system cycle 1153
+I2C div=3 stretch=0: 32 words; wrap after STOP at system cycle 2940
+I2C div=3 stretch=25: 32 words; wrap after STOP at system cycle 2955
+phase 0: queued 31 32, pending 33, lost 34 35, recovered A5; stall=254 ticks
+phase 1: queued 31 32, pending 33, lost 34 35, recovered A5; stall=254 ticks
+phase 2: queued 31 32, pending 33, lost 34 35, recovered A5; stall=254 ticks
+phase 3: queued 31 32, pending 33, lost 34 35, recovered A5; stall=254 ticks
+phase 4: queued 31 32, pending 33, lost 34 35, recovered A5; stall=254 ticks
+phase 5: queued 31 32, pending 33, lost 34 35, recovered A5; stall=254 ticks
+phase 6: queued 31 32, pending 33, lost 34 35, recovered A5; stall=253 ticks
+phase 7: queued 31 32, pending 33, lost 34 35, recovered A5; stall=253 ticks
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.114s
+
+OK
+div=1 stretch=0 addr:A0 -> fffd; STOP in 255 cycles, retry in 1092 cycles
+div=1 stretch=0 reg:2A -> fffe; STOP in 459 cycles, retry in 1092 cycles
+div=1 stretch=0 addr:A1 -> ffff; STOP in 686 cycles, retry in 1092 cycles
+div=3 stretch=25 addr:A0 -> fffd; STOP in 703 cycles, retry in 3000 cycles
+div=3 stretch=25 reg:2A -> fffe; STOP in 1261 cycles, retry in 3000 cycles
+div=3 stretch=25 addr:A1 -> ffff; STOP in 1882 cycles, retry in 3000 cycles
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.222s
+
+OK
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.174s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.122s
+
+OK
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.639s
+
+OK
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.927s
+
+OK
+I2C TX depth 4, addr:A0, RX [65533], max stall 7 ticks
+I2C TX depth 4, addr:A0, RX [195, 90], max stall 23 ticks
+I2C TX depth 4, reg:2A, RX [65534], max stall 11 ticks
+I2C TX depth 4, reg:2A, RX [195, 90], max stall 23 ticks
+I2C TX depth 4, addr:A1, RX [65535], max stall 19 ticks
+I2C TX depth 4, addr:A1, RX [195, 90], max stall 23 ticks
+I2C TX depth 2, addr:A0, RX [65533], max stall 1438 ticks
+I2C TX depth 2, addr:A0, RX [195, 90], max stall 1211 ticks
+I2C TX depth 2, reg:2A, RX [65534], max stall 1438 ticks
+I2C TX depth 2, reg:2A, RX [195, 90], max stall 1211 ticks
+I2C TX depth 2, addr:A1, RX [65535], max stall 1209 ticks
+I2C TX depth 2, addr:A1, RX [195, 90], max stall 1211 ticks

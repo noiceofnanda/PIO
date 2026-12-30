@@ -96,6 +96,14 @@ def enc_line(line, labels, cfg, addr=0):
     line = line.strip()
     mn, _, rest = line.partition(' '); mn = mn.lower(); rest = rest.strip()
     args = [a.strip() for a in rest.split(',')] if rest else []
+    if mn in ('in','out','mov','set','crc') and len(args) != 2:
+        raise ValueError(f"expected two operands: {line}")
+    if mn == 'jmp' and len(args) not in (1,2):
+        raise ValueError(f"invalid jump: {line}")
+    if mn == 'nop' and rest:
+        raise ValueError("nop takes no operands")
+    if mn in ('push','pull') and rest not in ('','block','noblock'):
+        raise ValueError(f"invalid FIFO mode: {rest}")
     if mn == 'nop': mn, args = 'mov', ['y', 'y']
     if mn == 'jmp':
         cond, tgt = ('', args[0]) if len(args) == 1 else (args[0].lower(), args[1])
@@ -108,7 +116,9 @@ def enc_line(line, labels, cfg, addr=0):
         op, operand = 0, (JMP_COND[cond] << 5) | (t & 31)
     elif mn == 'wait':
         pol, kind, idx = rest.split()
-        op = 1; operand = (int(pol) << 7) | ({'pin': 0, 'flag': 2}[kind] << 5) | (int(idx) & 31)
+        if pol not in ('0','1') or kind != 'pin' or not 0 <= int(idx) < 16:
+            raise ValueError(f"invalid WAIT: {line}")
+        op = 1; operand = (int(pol) << 7) | int(idx)
     elif mn in ('in', 'out'):
         n = int(args[1], 0); assert 1 <= n <= W
         op = 2 if mn == 'in' else 3
@@ -151,6 +161,8 @@ def assemble(text, cfg):
         while True:
             m = re.match(r'^([A-Za-z_]\w*):\s*(.*)$', line)
             if not m: break
+            if m.group(1) in labels:
+                raise ValueError(f"duplicate label: {m.group(1)}")
             labels[m.group(1)] = base() + len(items); line = m.group(2)
         if not line: continue
         if line.startswith('.'):

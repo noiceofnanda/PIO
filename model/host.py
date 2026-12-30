@@ -114,7 +114,7 @@ class HostRegisters:
         a, f = self.adapter, self.fabric
         e = a.engine
         if address == STATUS:
-            flags = (a.enabled, e.start == 32, e.scope == 'full', bool(f.fault_bits[0]),
+            flags = (a.enabled, bool(e.cfg.wrap_bottom & 32), e.scope == 'full', bool(f.fault_bits[0]),
                      not e.tx, len(e.tx) >= self.tx_depth, not e.rx, len(e.rx) >= e.depth,
                      f.irq(0), self.stop_pending, self.program_dirty)
             return sum(int(flag) << bit for bit, flag in enumerate(flags))

@@ -1,0 +1,6 @@
+#!/bin/bash
+exe=$(cd "$(dirname "$0")"/../.. && pwd)/pinned/klayout
+for arg in "$@"; do
+ case "$arg" in */ihp-sg13cmos5l.drc) exec "$exe" "$@" -rd run_mode=tiling;; esac
+done
+exec "$exe" "$@"

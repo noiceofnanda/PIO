@@ -1,0 +1,44 @@
+rtl/tb_tt.v:26: warning: Omitting $sdf_annotate() since specify blocks and interconnects are being omitted.
+2026-12-30T16:10:03+05:30 start uart_tx
+2026-12-30T16:10:03+05:30 start stress
+2026-12-30T16:10:04+05:30 start management_only
+2026-12-30T16:10:04+05:30 start spi
+2026-12-30T16:10:04+05:30 start crc_only
+PASS management cancellation, dirty protection, and fault/reset (width=6 CRC=1)
+2026-12-30T16:15:10+05:30 done management_only
+2026-12-30T16:15:10+05:30 start spi_div1
+PASS spi.txt (400 pin cycles)
+2026-12-30T16:20:52+05:30 done spi
+2026-12-30T16:20:52+05:30 start rx_only
+PASS uart_tx.txt (400 pin cycles)
+2026-12-30T16:21:14+05:30 done uart_tx
+2026-12-30T16:21:14+05:30 start i2c_write
+PASS CRC-16/USB check word through management SPI
+2026-12-30T16:21:45+05:30 done crc_only
+2026-12-30T16:21:45+05:30 start i2c_write_nack
+PASS interleaved two-lane TX/RX FIFO ordering
+PASS lane 1 illegal instruction while lane 0 continues FIFO service
+2026-12-30T16:25:19+05:30 done stress
+2026-12-30T16:25:19+05:30 start i2c
+PASS spi_div1.txt (400 pin cycles)
+2026-12-30T16:31:29+05:30 done spi_div1
+2026-12-30T16:31:29+05:30 start i2c_nack
+PASS i2c_write_nack.txt (4000 pin cycles)
+2026-12-30T16:44:08+05:30 done i2c_write_nack
+2026-12-30T16:44:08+05:30 start usb_data0
+PASS UART RX overrun, FIFO order, sticky clear and recovery
+2026-12-30T16:45:50+05:30 done rx_only
+2026-12-30T16:45:50+05:30 start usb_stuffed_token
+PASS i2c_write.txt (4000 pin cycles)
+2026-12-30T16:47:18+05:30 done i2c_write
+2026-12-30T16:47:18+05:30 start ps2_only
+PASS i2c.txt (4000 pin cycles)
+2026-12-30T17:06:41+05:30 done i2c
+PASS i2c_nack.txt (4000 pin cycles)
+2026-12-30T17:19:34+05:30 done i2c_nack
+PASS usb_data0.txt (1800 pin cycles)
+2026-12-30T17:27:23+05:30 done usb_data0
+PASS usb_stuffed_token.txt (1800 pin cycles)
+2026-12-30T17:27:38+05:30 done usb_stuffed_token
+PASS PS/2 RX valid bytes, parity/stop rejection and recovery
+2026-12-30T17:44:16+05:30 done ps2_only

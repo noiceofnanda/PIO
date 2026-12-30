@@ -2,7 +2,7 @@
 
 ## How it works
 
-PIO-plus runs reloadable programs on a cycle-timed 16-bit engine with 64
+PIO-plus runs reloadable programs on two cycle-timed 16-bit engines with 64
 instruction words, four TX words and eight RX words. An external controller
 loads programs and configuration over mode-0 management SPI. The engine then
 drives, releases or samples protocol pins under program control.

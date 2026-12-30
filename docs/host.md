@@ -1,5 +1,7 @@
 # Host register interface
 
+For the dual-engine design, select the engine with register 0x0B before using this lane-local map. See [dual operation](dual.md).
+
 The reference is model/host.py, a one-engine, transaction-level model over ScopedFabric. It models management SPI byte decoding, snapshot and commit boundaries. The RTL implements the physical SPI transport and synchronizes the management inputs. The protocol designs continue to use the v15 instruction encodings.
 
 ## Transport and pins
@@ -79,3 +81,12 @@ direction. TX writes and RX reads require separate frames and share that budget.
 Actual sustained rates are lower. A 10 Mbit/s payload alone would need at
 least 15 MHz management SCLK with no overhead, so this upload-and-drain path
 does not support Ethernet-class payload streaming at the tested rate.
+
+### Ownership when changing configuration
+
+Clear EVENTS.ACCESS_ERROR by writing 2 to 0x07, then check bit 1 after
+each APPLY. A rejected shadow-only update can leave RUN available under
+the previous settings. Do not infer acceptance from RUN. STOP, a fault,
+and CONTROL.RESET keep ownership. Release the masks with a successful
+APPLY or reset the chip. Coordinate open-drain sharing in software, since
+pin ownership does not implement I²C arbitration.

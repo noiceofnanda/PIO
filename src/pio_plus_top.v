@@ -2,7 +2,8 @@ module tt_um_pio_plus_v15 #(
     parameter integer ADDR_WIDTH = 6,
     parameter integer ENABLE_CRC = 1,
     parameter integer TX_LOG_DEPTH = 2,
-    parameter integer WATCH_OPEN_DRAIN = 0
+    parameter integer WATCH_OPEN_DRAIN = 0,
+    parameter integer DUAL = 1
 ) (
     input wire [7:0] ui_in,
     output wire [7:0] uo_out,
@@ -11,15 +12,29 @@ module tt_um_pio_plus_v15 #(
     input wire ena, clk, rst_n
 );
     wire reset = !rst_n || !ena;
-    reg scrubbing;
-    wire pad_fault;
-    localparam [6:0] CONTROL=0, STATUS=1, FAULT=2, IRQ=3, TX=4, RX=5, LEVEL=6, EVENTS=7;
-
     wire finish, write_frame, valid_frame, miso;
     wire [6:0] addr, read_addr;
     wire [15:0] data;
-    reg [15:0] read_data;
-    reg read_valid;
+    wire scrub0, scrub1, valid0, valid1;
+    wire [15:0] data0, data1, excl0, excl1, od0, od1;
+    wire [6:0] out0, out1;
+    wire [7:0] val0, val1, oe0, oe1;
+    reg selected;
+    wire scrubbing = scrub0 || scrub1;
+    wire select_frame = DUAL && addr == 7'h0b;
+    wire select_read = DUAL && read_addr == 7'h0b;
+    wire [15:0] read_data = select_read ? {15'd0,selected} :
+                            selected ? data1 : data0;
+    wire read_valid = select_read || (selected ? valid1 : valid0);
+    always @(posedge clk)
+        if (reset || scrubbing) selected <= 0;
+        else if (finish && write_frame && select_frame && data <= 1)
+            selected <= data[0];
+
+    assign uo_out = {reset ? 1'b0 : miso, out0 | out1};
+    assign uio_out = val0 | val1;
+    assign uio_oe = oe0 | oe1;
+
 
     pio_mgmt_spi spi (
         .clk(clk), .reset(reset || scrubbing), .cs_n(ui_in[5]), .sclk(ui_in[6]), .mosi(ui_in[7]),
@@ -27,6 +42,50 @@ module tt_um_pio_plus_v15 #(
         .read_valid(read_valid), .finish(finish), .write_frame(write_frame),
         .valid_frame(valid_frame), .frame_addr(addr), .write_data(data)
     );
+
+    pio_lane #(.ADDR_WIDTH(ADDR_WIDTH), .ENABLE_CRC(ENABLE_CRC),
+        .TX_LOG_DEPTH(TX_LOG_DEPTH), .WATCH_OPEN_DRAIN(WATCH_OPEN_DRAIN)) lane0 (
+        .clk(clk), .reset(reset), .ui_in(ui_in[4:0]), .uio_in(uio_in),
+        .uo_out(out0), .uio_out(val0), .uio_oe(oe0), .scrubbing(scrub0),
+        .finish(finish && selected == 1'b0 && !(select_frame && (!write_frame || data <= 1))),
+        .addr(addr), .data(data), .write_frame(write_frame), .valid_frame(valid_frame),
+        .read_addr(read_addr), .read_data(data0), .read_valid(valid0),
+        .exclusive(excl0), .open_drain(od0), .peer_exclusive(excl1), .peer_drain(od1)
+    );
+    generate if (DUAL) begin : second
+    pio_lane #(.ADDR_WIDTH(ADDR_WIDTH), .ENABLE_CRC(ENABLE_CRC),
+        .TX_LOG_DEPTH(TX_LOG_DEPTH), .WATCH_OPEN_DRAIN(WATCH_OPEN_DRAIN)) lane1 (
+        .clk(clk), .reset(reset), .ui_in(ui_in[4:0]), .uio_in(uio_in),
+        .uo_out(out1), .uio_out(val1), .uio_oe(oe1), .scrubbing(scrub1),
+        .finish(finish && selected == 1'b1 && !(select_frame && (!write_frame || data <= 1))),
+        .addr(addr), .data(data), .write_frame(write_frame), .valid_frame(valid_frame),
+        .read_addr(read_addr), .read_data(data1), .read_valid(valid1),
+        .exclusive(excl1), .open_drain(od1), .peer_exclusive(excl0), .peer_drain(od0)
+    );
+    end else begin : single
+        assign {scrub1,valid1,data1,excl1,od1,out1,val1,oe1} = 73'd0;
+    end endgenerate
+endmodule
+
+module pio_lane #(
+    parameter integer ADDR_WIDTH = 6,
+    parameter integer ENABLE_CRC = 1,
+    parameter integer TX_LOG_DEPTH = 2,
+    parameter integer WATCH_OPEN_DRAIN = 0
+) (
+    input wire clk, reset, finish, write_frame, valid_frame,
+    input wire [4:0] ui_in,
+    input wire [7:0] uio_in,
+    input wire [6:0] addr, read_addr,
+    input wire [15:0] data, peer_exclusive, peer_drain,
+    output wire [6:0] uo_out,
+    output wire [7:0] uio_out, uio_oe,
+    output reg scrubbing, read_valid,
+    output reg [15:0] read_data, exclusive,
+    output wire [15:0] open_drain
+);
+    wire pad_fault;
+    localparam [6:0] CONTROL=0, STATUS=1, FAULT=2, IRQ=3, TX=4, RX=5, LEVEL=6, EVENTS=7;
 
     function [15:0] lane_mask;
         input [3:0] base;
@@ -45,9 +104,10 @@ module tt_um_pio_plus_v15 #(
     reg [7:0] sh_in, inputs;
     reg [3:0] sh_shift, shifts;
     reg [9:0] sh_threshold, thresholds;
-    reg [15:0] sh_exclusive, sh_drain, exclusive;
+    reg [15:0] sh_exclusive, sh_drain;
     reg [15:0] sh_idle, sh_safe_oe, sh_safe_value, sh_reset_oe;
     reg [7:0] drain, idle, safe_oe, safe_value, reset_oe;
+    assign open_drain = {drain,8'd0};
     reg [ADDR_WIDTH-1:0] wrap_bottom, wrap_top, idle_pc;
     reg full_image;
     reg [8:0] side;
@@ -72,6 +132,8 @@ module tt_um_pio_plus_v15 #(
         sh_threshold[9:5] != 0 && sh_threshold[9:5] <= 16 &&
         !sh_exclusive[7] && sh_drain[7:0] == 0 &&
         (sh_exclusive & sh_drain) == 0 &&
+        (sh_exclusive & (peer_exclusive | peer_drain)) == 0 &&
+        (sh_drain & peer_exclusive) == 0 &&
         (sh_idle & ~(sh_exclusive & 16'h007f)) == 0 &&
         (sh_safe_oe & ~(sh_exclusive & 16'hff00)) == 0 &&
         (sh_safe_value & ~sh_safe_oe) == 0 &&
@@ -206,10 +268,10 @@ module tt_um_pio_plus_v15 #(
     wire [15:0] next_age = (&stall_age) ? stall_age : stall_age + 1'b1;
     wire wait_timeout = watch && wait_stalled && wait_limit != 0 && next_age >= wait_limit;
     wire stall_timeout = watch && !wait_timeout && stall_limit != 0 && next_age >= stall_limit;
-    assign pad_fault = run_cycle && |(pin_dirs & pin_values[15:8] & drain);
+    assign pad_fault = running && !clear_engine && |(pin_dirs & pin_values[15:8] & drain);
     wire [5:0] new_fault = {illegal,boundary,pin_fault || pad_fault,abort_request,stall_timeout,wait_timeout};
     wire pad_active = running && !faulted && !(|(pin_dirs & pin_values[15:8] & drain));
-    assign uo_out = reset ? 8'd0 : {miso,pad_active ? pin_values[6:0] & exclusive[6:0] : idle[6:0]};
+    assign uo_out = reset ? 7'd0 : pad_active ? pin_values[6:0] & exclusive[6:0] : idle[6:0];
     assign uio_oe = reset ? 8'd0 : pad_active ? pin_dirs & (exclusive[15:8] | drain) : safe_oe;
     assign uio_out = reset ? 8'd0 : pad_active ? pin_values[15:8] & pin_dirs & exclusive[15:8] : safe_value;
 

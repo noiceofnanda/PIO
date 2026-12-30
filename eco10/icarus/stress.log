@@ -1,0 +1,37 @@
+cycle 2000
+cycle 4000
+cycle 6000
+cycle 8000
+cycle 10000
+cycle 12000
+cycle 14000
+cycle 16000
+cycle 18000
+cycle 20000
+cycle 22000
+cycle 24000
+cycle 26000
+cycle 28000
+cycle 30000
+cycle 32000
+cycle 34000
+cycle 36000
+cycle 38000
+cycle 40000
+cycle 42000
+cycle 44000
+cycle 46000
+cycle 48000
+cycle 50000
+cycle 52000
+PASS interleaved two-lane TX/RX FIFO ordering
+cycle 54000
+cycle 56000
+cycle 58000
+cycle 60000
+cycle 62000
+cycle 64000
+cycle 66000
+cycle 68000
+PASS lane 1 illegal instruction while lane 0 continues FIFO service
+rtl/tb_tt.v:439: $finish called at 1149470686 (1ps)

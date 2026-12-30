@@ -3,3 +3,5 @@ layout/pio_plus.gds -text
 layout/pio_plus.lef -text
 layout/pio_plus_netlist.v -text
 layout/SHA256SUMS text eol=lf
+eco10/tt_um_pio_plus_v15.* -text
+eco10/cells/*.v -text

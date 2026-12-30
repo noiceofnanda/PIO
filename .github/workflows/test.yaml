@@ -16,5 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: python3 model/verify.py
-      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: sudo apt-get update && sudo apt-get install -y iverilog yosys
       - run: python3 rtl/run_rtl.py
+      - run: python3 scripts/check_programs.py
+      - run: python3 rtl/lockstep.py
+      - run: bash scripts/dual-rtl.sh
+      - name: CRC comparison
+        run: |
+          iverilog -g2012 -s tb_crc_parallel -o /tmp/pio-crc src/*.v rtl/tb_crc_parallel.v
+          vvp /tmp/pio-crc
+      - run: python3 formal/prove_pin_ownership.py

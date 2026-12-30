@@ -1,3 +1,5 @@
+> Historical V1 documentation. For ECO10 use the [V2 guide](eco10.md) and [repository overview](../README.md).
+
 # PIO-plus
 
 PIO-plus is a programmable digital protocol engine for Tiny Tapeout's IHP

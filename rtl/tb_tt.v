@@ -1,5 +1,6 @@
 `timescale 1ns / 1ps
 module tb_tt;
+    parameter DUAL = 0;
     parameter ADDR_WIDTH = 6;
     parameter ENABLE_CRC = 1;
     reg clk=0, rst_n=0;
@@ -9,7 +10,7 @@ module tb_tt;
 `ifdef GL_TEST
     tt_um_pio_plus_v15 dut (
 `else
-    tt_um_pio_plus_v15 #(.ADDR_WIDTH(ADDR_WIDTH),.ENABLE_CRC(ENABLE_CRC)) dut (
+    tt_um_pio_plus_v15 #(.DUAL(DUAL),.ADDR_WIDTH(ADDR_WIDTH),.ENABLE_CRC(ENABLE_CRC)) dut (
 `endif
         .ui_in(ui), .uo_out(uo), .uio_in(uio), .uio_out(value), .uio_oe(oe),
         .ena(1'b1), .clk(clk), .rst_n(rst_n)
@@ -292,13 +293,151 @@ module tb_tt;
         end
     endtask
 
+    // Each engine independently echoes TX via OSR/ISR to RX.
+    task lane_stress;
+        integer k;
+        begin
+            power_reset();
+            for (k=0;k<2;k=k+1) begin
+                write_reg(11,k);
+                write_reg('h40,'h80a0); // pull block
+                write_reg('h41,'ha086); // mov isr, osr
+                write_reg('h42,'h8020); // push block
+                write_reg('h10,2<<6);
+                write_reg(0,16);
+                write_reg(4,'h1200+k);
+                write_reg(4,'h3400+k);
+                expect_read(6,2,'hffff);
+                write_reg(0,1);
+            end
+            for (k=0;k<2;k=k+1) begin
+                write_reg(11,k);
+                expect_read(6,'h0200,'hffff);
+                expect_read(5,'h1200+k,'hffff);
+                write_reg(4,'h5600+k);
+                expect_read(5,'h3400+k,'hffff);
+                expect_read(5,'h5600+k,'hffff);
+                expect_read(6,0,'hffff);
+            end
+            $display("PASS interleaved two-lane TX/RX FIFO ordering");
+            write_reg(0,4);
+            write_reg(2,4);
+            write_reg('h40,'hffff);
+            write_reg(0,16); write_reg(0,1);
+            expect_read(2,'h20,'hffff);
+            write_reg(11,0); expect_read(1,1,1);
+            write_reg(4,'hcafe); expect_read(5,'hcafe,'hffff);
+            expect_read(2,0,'hffff);
+            $display("PASS lane 1 illegal instruction while lane 0 continues FIFO service");
+        end
+    endtask
+
+    task dual_test;
+        integer i;
+        reg [15:0] mosi;
+        reg [9:0] uart;
+        begin
+            power_reset();
+            // SPI mode 0 on UO0..2, UI0 held high for MISO.
+            ui[0]=1;
+            write_reg('h40,'h88a0); write_reg('h41,'hc12f);
+            write_reg('h42,'h6101); write_reg('h43,'h5201);
+            write_reg('h44,'h0042); write_reg('h45,'h8120);
+            write_reg('h46,'hab42);
+            write_reg(8,100); write_reg('h10,6<<6);
+            write_reg('h12,'h20); write_reg('h14,'h12);
+            write_reg('h18,7); write_reg('h1a,1);
+            write_reg(0,16); write_reg(4,'h8f00);
+            write_reg(11,1); expect_read(11,1,'hffff);
+            // Stopped lanes retain their claims. Rejected APPLY must be atomic.
+            write_reg('h18,1); write_reg(0,16);
+            expect_read(7,2,2); write_reg(7,2);
+            // UART 8N1 on UO3, 32 clocks/tick.
+            write_reg('h40,'h80a0); write_reg('h41,'hc027);
+            write_reg('h42,'hcb00); write_reg('h43,'h6a01);
+            write_reg('h44,'h0043); write_reg('h45,'hcb01);
+            write_reg(8,32); write_reg('h10,5<<6);
+            write_reg('h14,'h13); write_reg('h15,'h13);
+            write_reg('h16,2); write_reg('h18,8); write_reg('h1a,8);
+            write_reg(0,16); write_reg(4,'ha5);
+            expect_read(7,0,'hffff);
+            write_reg(11,0); expect_read('h40,'h88a0,'hffff);
+            fork
+                begin
+                    write_reg(0,1); write_reg(11,1); write_reg(0,1);
+                end
+                begin
+                    @(negedge uo[0]);
+                    repeat(16) begin
+                        @(posedge uo[1]);
+                        if (uo[0] !== 0) $fatal(1,"SPI CS");
+                        mosi={mosi[14:0],uo[2]};
+                    end
+                    @(posedge uo[0]);
+                    if (mosi !== 16'h8f00) $fatal(1,"SPI data %h",mosi);
+                end
+                begin
+                    @(negedge uo[3]);
+                    repeat(192) @(negedge clk);
+                    for(i=0;i<10;i=i+1) begin
+                        if (uo[0] !== 0) $fatal(1,"no overlap");
+                        uart[i]=uo[3];
+                        repeat(384) @(negedge clk);
+                    end
+                    if (uart !== {1'b1,8'ha5,1'b0}) $fatal(1,"UART %h",uart);
+                end
+            join
+            expect_read(6,0,'hffff);
+            write_reg(0,4); expect_read(2,4,'hffff);
+            write_reg(11,0); expect_read(1,1,1);
+            expect_read(5,'hffff,'hffff); expect_read(2,0,'hffff);
+            $display("PASS concurrent SPI and UART, claim rejection, FIFO and fault isolation");
+
+            power_reset();
+            // Both lanes may sink the same open-drain pin.
+            repeat(2) begin
+                write_reg('h40,'hc081); write_reg('h10,0);
+                write_reg('h15,'h18); write_reg('h19,'h100);
+                write_reg(0,16); write_reg(0,1); expect_read(7,0,2);
+                write_reg(11,1);
+            end
+            write_reg(0,4);
+            if ({oe,value} !== 16'h0100) $fatal(1,"shared low lost");
+            write_reg(11,0); write_reg(0,4);
+            if (oe !== 0) $fatal(1,"shared low stuck");
+            $display("PASS shared open drain and release");
+
+            power_reset();
+            write_reg('h40,1); write_reg('h41,'h2080);
+            write_reg('h42,'hc001); write_reg('h43,'hc081);
+            write_reg('h10,3<<6); write_reg('h15,'h18); write_reg('h19,'h100);
+            write_reg(0,16); write_reg(0,1); write_reg(0,2);
+            expect_read(1,'h201,'h201);
+            ui[0]=1; repeat(20) @(negedge clk);
+            expect_read(2,8,'hffff);
+            if (oe !== 0) $fatal(1,"unsafe after STOP");
+            $display("PASS pending STOP retains pin conflict");
+        end
+    endtask
+
     reg [15:0] ignored;
     string waveform_path;
+    reg [255:0] one_fixture;
+    integer progress_count = 0;
+    always @(posedge clk) if ($test$plusargs("progress")) begin
+        progress_count = progress_count + 1;
+        if (progress_count % 2000 == 0) begin
+            $display("cycle %0d",progress_count);
+            $fflush();
+        end
+    end
     initial begin
         if ($value$plusargs("waveform=%s", waveform_path)) begin
             $dumpfile(waveform_path);
             $dumpvars(1, tb_tt);
         end
+        if ($test$plusargs("stress")) begin lane_stress(); $finish; end
+        if ((DUAL && !$test$plusargs("protocols")) || $test$plusargs("dual")) begin dual_test(); $finish; end
         if ($test$plusargs("switch_demo")) begin
             protocol("spi.txt");
             // protocol() has checked graceful STOP and drained the SPI result.
@@ -319,6 +458,10 @@ module tb_tt;
             protocol("i2c_write_nack.txt");
             $finish;
         end
+        if ($value$plusargs("fixture=%s",one_fixture)) begin protocol(one_fixture); $finish; end
+        if ($test$plusargs("rx_only")) begin uart_rx_overrun(); $finish; end
+        if ($test$plusargs("crc_only")) begin crc_packet(); $finish; end
+        if (!$test$plusargs("management_only")) begin
         protocol("spi.txt");
         protocol("spi_div1.txt");
         protocol("uart_tx.txt");
@@ -332,6 +475,7 @@ module tb_tt;
             if (ENABLE_CRC) usb_tx();
         end
         if (ENABLE_CRC) crc_packet();
+        end
         power_reset();
         // Cancel a partial write, then verify a dirty image cannot run.
         exchange(24'hc0ffff,23,ignored);

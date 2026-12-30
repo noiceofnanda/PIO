@@ -1,0 +1,5 @@
+VCD info: dumpfile /workspace/scratch/1225a41034ba/PIO/eco10/waves/rtl.vcd opened for output.
+PASS concurrent SPI and UART, claim rejection, FIFO and fault isolation
+PASS shared open drain and release
+PASS pending STOP retains pin conflict
+rtl/tb_tt.v:431: $finish called at 2162863482 (1ps)

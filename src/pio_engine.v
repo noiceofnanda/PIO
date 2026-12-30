@@ -34,6 +34,8 @@ module pio_engine #(
 );
     localparam [2:0] JMP=0, WAIT=1, IN=2, OUT=3, FIFO=4, MOV=5, SET=6, CRC=7;
     reg [15:0] x, y, isr, osr, crc_state, crc_poly;
+    reg [15:0] crc_inverse;
+    wire [15:0] crc_inverse_next;
     reg [4:0] isr_count, osr_count, delay_left;
     reg retry;
 
@@ -51,7 +53,16 @@ module pio_engine #(
     wire [4:0] operand = instruction[4:0];
     wire [4:0] count = operand[3:0] == 0 ? 5'd16 : {1'b0, operand[3:0]};
     wire [4:0] complement_count = 5'd16 - count;
-    wire [15:0] low_mask = 16'hffff >> complement_count;
+    // Decode the encoded count directly (0 encodes 16), avoiding a
+    // subtract-and-shift dependency in the mask path.
+    wire [15:0] low_mask;
+    genvar mask_index;
+    generate
+        for (mask_index=0; mask_index<16; mask_index=mask_index+1) begin : g_count_mask
+            localparam [3:0] INDEX = mask_index;
+            assign low_mask[mask_index] = operand[3:0] == 0 || operand[3:0] > INDEX;
+        end
+    endgenerate
     wire [15:0] input_bits = pins >> in_base;
     wire refill = autopull && osr_count >= pull_threshold;
     wire [15:0] out_source = refill ? tx_head : osr;
@@ -190,23 +201,52 @@ module pio_engine #(
     wire [15:0] crc_result;
     generate
         if (ENABLE_CRC) begin : g_crc
-            // Evaluate the reflected recurrence without a count-dependent
-            // mux in each step. Select the result for the requested count.
-            wire [15:0] stages [0:16];
-            wire [15:0] selected [0:16];
-            assign stages[0] = crc_state;
-            assign selected[0] = 0;
-            genvar bit_index;
-            for (bit_index=0; bit_index<16; bit_index=bit_index+1) begin : g_bit
-                localparam [4:0] STEP_COUNT = bit_index + 1;
-                assign stages[bit_index+1] = (stages[bit_index] >> 1) ^
-                    ((stages[bit_index][0] ^ crc_source[bit_index]) ? crc_poly : 16'd0);
-                assign selected[bit_index+1] = selected[bit_index] |
-                    (count == STEP_COUNT ? stages[bit_index+1] : 16'd0);
+            // Parallel reflected CRC for arbitrary runtime polynomial.
+            // Q(z) = 1 + p[0]z + ... + p[14]z^15.
+            // Q^-1 = Q * (Q^-1)^2 mod z^16 in GF(2).
+            // Coefficients depend on indices at most i/2, so they have
+            // logarithmic depth. Feedback is a truncated convolution.
+            wire [15:0] inv, feedback;
+            // Cache the inverse at the same retirement edge as MOV CRCPOLY.
+            // This decouples coefficient generation from CRC STEP. The
+            // next instruction sees the new polynomial and inverse together.
+            assign crc_inverse_next = inv;
+            wire [15:0] combined = crc_state ^ crc_source;
+            assign inv[0] = 1'b1;
+            genvar i, j;
+            for (i=1; i<16; i=i+1) begin : g_inverse
+                wire [(i/2):0] terms;
+                for (j=0; j<=i/2; j=j+1) begin : g_term
+                    if (i == 2*j) assign terms[j] = inv[j];
+                    else assign terms[j] = inv[j] & moved[i-2*j-1];
+                end
+                assign inv[i] = ^terms;
             end
-            assign crc_result = selected[16];
+            for (i=0; i<16; i=i+1) begin : g_feedback
+                wire [i:0] terms;
+                for (j=0; j<=i; j=j+1) begin : g_term
+                    assign terms[j] = combined[i-j] & crc_inverse[j];
+                end
+                assign feedback[i] = ^terms;
+            end
+            // Truncate feedback to the number of bits retired. Shift the
+            // GF(2) convolution by that same count to obtain the new state.
+            wire [15:0] active_feedback = feedback & low_mask;
+            wire [31:0] product;
+            assign product[0] = 1'b0;
+            for (i=1; i<32; i=i+1) begin : g_product
+                wire [15:0] terms;
+                for (j=0; j<16; j=j+1) begin : g_term
+                    if (i > j && i <= j+16)
+                        assign terms[j] = active_feedback[j] & crc_poly[i-1-j];
+                    else assign terms[j] = 1'b0;
+                end
+                assign product[i] = ^terms;
+            end
+            assign crc_result = ({16'd0, crc_state} ^ product) >> count;
         end else begin : g_no_crc
             assign crc_result = 0;
+            assign crc_inverse_next = 1;
         end
     endgenerate
 
@@ -223,6 +263,7 @@ module pio_engine #(
             osr_count <= 16;
             crc_state <= 0;
             crc_poly <= 0;
+            crc_inverse <= 1;
             delay_left <= 0;
             retry <= 0;
             pin_values <= reset_values;
@@ -272,7 +313,7 @@ module pio_engine #(
                             4: begin isr <= moved; isr_count <= 0; end
                             5: begin osr <= moved; osr_count <= 0; end
                             6: crc_state <= moved;
-                            7: crc_poly <= moved;
+                            7: begin crc_poly <= moved; crc_inverse <= crc_inverse_next; end
                             default: ;
                         endcase
                     end

@@ -1,0 +1,3 @@
+PASS interleaved two-lane TX/RX FIFO ordering
+PASS lane 1 illegal instruction while lane 0 continues FIFO service
+rtl/tb_tt.v:430: $finish called at 1149470686 (1ps)

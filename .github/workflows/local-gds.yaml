@@ -1,4 +1,4 @@
-name: Package verified local GDS
+name: Package ECO10 dual-engine GDS
 
 on:
   workflow_dispatch:
@@ -16,22 +16,29 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Verify signed-off artifact files
-        working-directory: layout
+        working-directory: eco10
         run: sha256sum --check SHA256SUMS
       - uses: TinyTapeout/tt-gds-action/custom_gds@ttihp27a
         with:
           pdk: ihp-sg13cmos5l
           top_module: tt_um_pio_plus_v15
-          gds_path: layout/pio_plus.gds
-          lef_path: layout/pio_plus.lef
-          verilog_path: layout/pio_plus_netlist.v
+          gds_path: eco10/tt_um_pio_plus_v15.gds
+          lef_path: eco10/tt_um_pio_plus_v15.lef
+          verilog_path: eco10/tt_um_pio_plus_v15.v
       - name: Verify packaged source files
         run: |
-          cmp layout/pio_plus.gds tt_submission/tt_um_pio_plus_v15.gds
-          cmp layout/pio_plus.lef tt_submission/tt_um_pio_plus_v15.lef
-          cmp layout/pio_plus_netlist.v tt_submission/tt_um_pio_plus_v15.v
+          cmp eco10/tt_um_pio_plus_v15.gds tt_submission/tt_um_pio_plus_v15.gds
+          cmp eco10/tt_um_pio_plus_v15.lef tt_submission/tt_um_pio_plus_v15.lef
+          cmp eco10/tt_um_pio_plus_v15.v tt_submission/tt_um_pio_plus_v15.v
   precheck:
     needs: gds
     runs-on: ubuntu-24.04
     steps:
       - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
+
+  gl_test:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a

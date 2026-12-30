@@ -1,71 +1,78 @@
-﻿# PIO-plus
+# PIO-plus Optimized · ECO10
 
-## About
+PIO-plus Optimized is a dual-engine programmable I/O processor for Tiny Tapeout. Each engine has its own program memory, clock divider, FIFOs and CRC unit. A host loads assembly programs over SPI to add serial protocols within the chip's timing, memory and pin limits.
 
-PIO-plus is a programmable I/O engine for the Jane Street Tiny Tapeout
-Protocol Emulator ASIC Competition. A host loads a program over SPI, then the
-engine drives and samples pins on its own. The chip has a 16-bit datapath,
-64 writable instruction words, a four-word TX FIFO, an eight-word RX FIFO,
-open-drain pin control, and a programmable CRC unit.
+**The demonstration:** Engine 0 clocks out SPI word **0x8F00** while engine 1 transmits **0xA5** as an 8N1 UART frame. The UART frame starts and finishes while SPI chip select is low. The host sends two sequential RUN commands. The engines handle the wire timing.
 
-The 8 × 4 IHP CMOS5L layout meets extracted timing at 60 MHz and passed
-direct GDS LVS, routed functional simulation, and all ten local prechecks.
-The official hosted `ttihp27a` workflow passed on commit `497c2fb` and
-verified that the packaged GDS, LEF, and netlist match the committed files.
-[Passing Tiny Tapeout precheck](https://github.com/noiceofnanda/PIO/actions/runs/48967813616)
+![Concurrent SPI and UART TX](eco10/waves/concurrent.svg)
 
-[Project showcase and 3D layout](https://noiceofnanda.github.io/PIO/)
-· [SPI, UART, I²C, and USB waveforms](https://noiceofnanda.github.io/PIO/#waveforms)
+[Waveform source](eco10/waves/concurrent.vcd) · [Testbench](rtl/tb_tt.v) · [Assembly and reproduction](docs/eco10.md) · [Precheck results](eco10/precheck/results.md)
 
-![PIO-plus routed layout](layout/layout.png)
+## How it works
 
-## Repository map
+~~~mermaid
+flowchart TD
+    H[Host SPI] --> R[Engine select 0x0B]
+    R --> E0[Engine 0 · SPI in demo]
+    R --> E1[Engine 1 · UART TX in demo]
+    E0 --> P[Pin claims and output enables]
+    E1 --> P
+    P --> O[7 outputs and 8 bidirectional pins]
+    I[5 inputs and 8 bidirectional inputs] --> E0
+    I --> E1
+~~~
 
-| Path | Contents |
-| --- | --- |
-| [`src/`](src/) | Synthesizable RTL and Tiny Tapeout configuration |
-| [`model/`](model/) | Python assembler, reference model and behavioral regression |
-| [`model/asm/`](model/asm/) | SPI, I2C, UART, WS2812 and CRC example programs |
-| [`rtl/`](rtl/) | Icarus runner and Verilog testbenches |
-| [`test/`](test/) | Tiny Tapeout gate-test entry point |
-| [`docs/`](docs/) | User documentation, signoff evidence and design history |
-| [`scripts/`](scripts/) | Local physical build and signoff helpers |
-| [`layout/`](layout/) | GDS, LEF, routed netlist, checksums, and signoff evidence |
+Each engine has 64 writable 16-bit instructions, four TX words, eight RX words and a 16-bit datapath. On a 60 MHz system clock, dividers 100 and 32 let the two demo programs advance at different rates. UI0 supplies fixed-high MISO. UO0, UO1 and UO2 carry CS, SCLK and MOSI. UO3 carries UART TX. UI5–7 and UO7 serve management SPI.
 
-## Start here
+The design draws on RP2040 PIO concepts. PIO-plus adds a programmable reflected CRC step, per-engine watchdogs and hardware checks on pin claims. An IN that would autopush into a full RX FIFO stalls before sampling. A conflicting APPLY leaves the live configuration intact. Both lanes can share compatible open-drain outputs. A stopped engine retains its claims, and external electrical contention is outside the detector's scope.
 
-- [Architecture, assembly and board bring-up](docs/submission.md)
-- [Instruction set](docs/isa.md) and [host register map](docs/host.md)
-- [RTL setup](docs/rtl.md) and [physical results](docs/physical.md)
-- [USB low-speed TX model review](model/usb_review/README.md)
-- [PS/2 receive demo](docs/ps2.md)
-- [MicroPython board bring-up](drivers/README.md)
+[ISA](docs/isa.md) · [Host interface](docs/host.md) · [Two-engine configuration](docs/dual.md) · [CRC design](docs/timing-crc.md)
 
-Run the behavioral regression with Python 3 and the RTL regression with
-Icarus Verilog installed:
+## What we tested
 
-```sh
-python model/verify.py
-python rtl/run_rtl.py
-```
+| Demonstration | Original evidence | Optimized (ECO10) evidence |
+|---|---|---|
+| SPI mode 0 and UART TX | RTL + archived gates | Dual RTL + routed gates |
+| UART RX and overrun recovery | RTL + archived gates | Dual RTL + routed gates |
+| I²C read, write and NACK fixtures | RTL + archived gates | Dual RTL + routed gates |
+| PS/2 RX and parity/stop rejection | RTL + archived gates | Dual RTL + routed gates |
+| USB low-speed TX, two fixed raw packets with host CRC | RTL + archived gates | Dual RTL + routed gates |
+| CRC-16/USB check word | RTL + archived gates | Dual RTL + routed gates |
+| WS2812 | Model only | No dual-engine replay |
+| Concurrent SPI + UART TX | Single engine | Dual RTL + routed gates |
+| Interleaved two-engine FIFO traffic and fault isolation | Single engine | Dual RTL + routed gates |
 
-The routed gate test covers UART TX and RX overrun recovery, SPI, I2C, I2C
-NACK, CRC, management behavior and two USB low-speed transmit packets,
-including an IN token that requires bit stuffing. WS2812 coverage is at
-Python-model level.
+**ECO10 passed all 15 Icarus gate-level cases** with 18 expected PASS messages. The [summary](eco10/icarus/summary.txt) includes 14 fresh cases and the earlier concurrent [dual-engine run](eco10/icarus/dual.log). Icarus 13 used the complete routed netlist and original IHP models at a nominal 60 MHz with no SDF annotation. See the [replay instructions](docs/eco10.md#icarus-four-state-regression) and [concurrent pin trace](eco10/waves/icarus.vcd). Timing evidence comes from separate extracted STA reports.
 
-The [I²C write demo](model/asm/i2c_write.asm) can use the existing GDS.
-Assemble it with `i2c_master(write=True)` from `model/protocols.py`. Connect
-SDA to `uio[0]` and SCL to `uio[1]`, with external pull-ups on both lines.
-Preload the address with the write bit, register, and data as three TX words,
-each byte in bits 15–8. For example, writing `0xC3` to register `0x2A` on
-target `0x50` uses `0xA000`, `0x2A00`, and `0xC300`. After STOP, the RX
-word is `0x0000` on success or `0xFFFF` on NACK. The transfer and address-NACK
-fixtures pass in RTL and routed functional gate simulation. Run them with
-`python rtl/run_rtl.py --i2c-write-only`.
+The [pin ownership proof](formal/README.md) passed reset, induction and mutation checks for dual RTL with 32 words per lane and CRC disabled. It abstracts management SPI and does not prove the routed netlist.
 
-## License
+The archived Verilator results use the [Verilator functional replay](docs/eco10.md#routed-functional-simulation) with binary cell models. Single-protocol fixtures exercise lane 0 with both engines instantiated. The [original gate log](layout/routed-gates.log) predates this reconstruction.
 
-PIO-plus project materials are licensed under the [Apache License 2.0](LICENSE).
-Third-party tools, libraries, and process design kit materials retain their
-respective licenses.
+In the routed trace, SPI CS stays low for **166.660 µs**. Relative to assertion, UART TX starts at **49.298 µs** and finishes at **113.295 µs**. The host clocks each register transaction separately.
+
+The Python model checks instruction and protocol behavior. The seeded RTL comparison checks 12,000 single-lane cycles. The CRC test covers 65,536 input combinations. The next-PC sweep covers 122,880 cases. The dual test exercises conflicting claims, shared open-drain release and a STOP coincident with a pin fault. The separate stress test interleaves writes and reads on both FIFOs, injects an illegal instruction on lane 1, and checks that lane 0 still returns 0xCAFE.
+
+## Implementation evidence
+
+| Metric | Original fallback | Optimized (ECO10) |
+|---|---:|---:|
+| Engines | 1 | 2 |
+| Instruction words | 64 | 128 |
+| Standard-cell area | 0.274 mm² | 0.585 mm² |
+| Utilization | 22.64% | 48.4% |
+| Allocation | 8×4 | 8×4 |
+| Target clock | 60 MHz | 60 MHz |
+
+| ECO10 extracted STA | Setup slack | Hold slack |
+|---|---:|---:|
+| [Slow](eco10/logs/sta-slow.log) | +2.73 ns | +0.47 ns |
+| [Typical](eco10/logs/sta-typ.log) | +7.31 ns | +0.20 ns |
+| [Fast](eco10/logs/sta-fast.log) | +8.25 ns | +0.04 ns |
+
+KLayout DRC (Tiny Tapeout precheck) passed locally, with zero reported markers. All ten local checks passed. The routed functional tests use zero-delay models. Timing comes from the archived extracted STA. Neither simulation nor local precheck establishes silicon operation or hosted acceptance.
+
+## Review and release
+
+Use [eco10/](eco10/) for the optimized GDS, LEF, netlist and checksums. The historical [layout/](layout/) directory, project page and [previous README](README-legacy.md) describe the original single-engine design. The manual local-GDS workflow targets ECO10. Hosted verification and competition submission are pending.
+
+AI assistance was used to develop and revise RTL, explore CRC and timing optimizations, prepare verification and physical-design scripts, analyze failures, reconstruct this source snapshot and write documentation. [Reproduction notes](docs/eco10.md) describe what was exercised and the limits of that evidence.

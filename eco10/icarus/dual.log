@@ -1,0 +1,5 @@
+VCD info: dumpfile eco10/waves/dual.vcd opened for output.
+PASS concurrent SPI and UART, claim rejection, FIFO and fault isolation
+PASS shared open drain and release
+PASS pending STOP retains pin conflict
+rtl/tb_tt.v:391: $finish called at 2162863482 (1ps)

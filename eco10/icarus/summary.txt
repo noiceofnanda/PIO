@@ -1,0 +1,16 @@
+PASS dual 3
+PASS stress 2
+PASS rx_only 1
+PASS ps2_only 1
+PASS crc_only 1
+PASS management_only 1
+PASS spi 1
+PASS spi_div1 1
+PASS uart_tx 1
+PASS i2c 1
+PASS i2c_nack 1
+PASS i2c_write 1
+PASS i2c_write_nack 1
+PASS usb_data0 1
+PASS usb_stuffed_token 1
+15 cases, 18 PASS markers

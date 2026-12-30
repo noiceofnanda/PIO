@@ -1,0 +1,12 @@
+cycle 2000
+cycle 4000
+cycle 6000
+cycle 8000
+cycle 10000
+cycle 12000
+cycle 14000
+cycle 16000
+cycle 18000
+cycle 20000
+PASS management cancellation, dirty protection, and fault/reset (width=6 CRC=1)
+rtl/tb_tt.v:497: $finish called at 357485700 (1ps)

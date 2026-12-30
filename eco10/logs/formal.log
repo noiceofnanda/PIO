@@ -1,0 +1,6 @@
+Preparing to run yowasp-yosys. This might take a while...
+Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+Preparing to run yowasp-yosys. This might take a while...
+PASS base: reset establishes invariants
+PASS step: invariants survive one cycle
+PASS control: missing peer check detected

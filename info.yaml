@@ -1,8 +1,8 @@
 project:
-  title: "PIO-plus"
-  author: "PIO-plus contributors"
+  title: "PIO-plus Optimized"
+  author: "noiceofnanda and PIO-plus contributors"
   discord: ""
-  description: "Programmable cycle-timed protocol engine with SPI program loading"
+  description: "Dual programmable protocol engines with shared management SPI"
   language: "Verilog"
   clock_hz: 60000000
   tiles: "8x4"
