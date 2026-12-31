@@ -1,47 +1,43 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PIO-plus is a programmable protocol engine for Tiny Tapeout IHP CMOS5L. Explore the verified chip layout and test evidence.">
-  <title>PIO-plus · Programmable I/O ASIC</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIO-plus Optimized | Dual-engine programmable I/O</title>
+<meta name="description" content="Explore the PIO-plus dual-engine ASIC, concurrent SPI and UART trace, and 16 hosted gate tests.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><a href="#top" class="brand">PIO<span>+</span></a><nav aria-label="Project"><a href="#layout">Layout</a><a href="#waveforms">Waveforms</a><a href="#evidence">Verification</a><a href="https://github.com/noiceofnanda/PIO">Source</a></nav></header>
-  <main id="top">
-    <section class="hero" aria-labelledby="title">
-      <p class="eyebrow">TINY TAPEOUT / IHP CMOS5L</p>
-      <h1 id="title">PIO-plus</h1>
-      <p class="lead">A programmable ASIC for cycle-timed serial protocols. Load a program over SPI, then let the chip drive and sample the pins.</p>
-      <a class="button" href="#layout">Explore the layout</a>
-      <a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/docs/submission.md">Read the design write-up</a>
-    </section>
-    <section id="layout" aria-labelledby="layout-heading">
-      <div class="section-head"><h2 id="layout-heading">Routed layout</h2><p>8 × 4 tiles · 1724.16 × 710.64 µm</p></div>
-      <figure><a href="layout.png"><img src="layout.png" width="1000" height="412" alt="KLayout render of the routed PIO-plus chip, showing the dense standard-cell logic and metal routing"></a></figure>
-      <div class="actions">
-        <a class="button" href="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&amp;model=https%3A%2F%2Fraw.githubusercontent.com%2Fnoiceofnanda%2FPIO%2Fmain%2Flayout%2Fpio_plus.gds">Open interactive 3D viewer</a>
-        <a class="secondary" href="https://raw.githubusercontent.com/noiceofnanda/PIO/main/layout/pio_plus.gds">Download verified GDS</a>
-      </div>
-      <p class="note">KLayout preview of the eight-entry RX revision. The interactive 3D viewer opens the same GDS and needs WebGL.</p>
-    </section>
-    <section id="waveforms" aria-labelledby="waveforms-heading">
-      <h2 id="waveforms-heading">Protocol waveforms</h2>
-      <p>Pin traces from the 60 MHz RTL regression. Each example runs as a program loaded into the same engine.</p>
-      <figure class="waveform"><a href="waveforms/spi.png"><img src="waveforms/spi.png" alt="SPI mode 0 chip select, clock, MOSI and MISO during a register read" loading="lazy"></a><figcaption>SPI mode 0 reads one register over a 16-clock frame.</figcaption></figure>
-      <figure class="waveform"><a href="waveforms/uart.png"><img src="waveforms/uart.png" alt="Two UART transmit frames with start, data and stop bits" loading="lazy"></a><figcaption>UART sends two 8N1 frames with the line idle high between frames.</figcaption></figure>
-      <figure class="waveform"><a href="waveforms/i2c.png"><img src="waveforms/i2c.png" alt="Resolved I²C clock and data lines during a stretched register-write transaction" loading="lazy"></a><figcaption>I²C sends the target address, register address, and data byte with ACKs and clock stretching.</figcaption></figure>
-      <figure class="waveform"><a href="waveforms/usb.png"><img src="waveforms/usb.png" alt="USB low-speed transmit outputs and drive enable during a bit-stuffed IN token" loading="lazy"></a><figcaption>USB low-speed TX sends an IN token with bit stuffing and releases both pins after the end of packet.</figcaption></figure>
-    </section>
-    <section id="evidence" aria-labelledby="evidence-heading">
-      <h2 id="evidence-heading">Verification</h2>
-      <dl><div><dt>System clock</dt><dd>60 MHz</dd></div><div><dt>Worst setup slack</dt><dd>+1.697 ns</dd></div><div><dt>Worst hold slack</dt><dd>+0.019 ns</dd></div><div><dt>Local precheck</dt><dd>10 / 10</dd></div></dl>
-      <p>The verified layout passed direct GDS LVS, all ten local prechecks, and the official hosted precheck. Functional simulation on the routed netlist covers UART TX and RX recovery, SPI, I²C, and two fixed-length USB low-speed TX packets.</p>
-      <div class="actions"><a class="secondary" href="https://github.com/noiceofnanda/PIO/actions/runs/48967813616">Passing Tiny Tapeout precheck</a><a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/docs/physical.md">Physical reports</a><a class="secondary" href="https://github.com/noiceofnanda/PIO/blob/main/layout/routed-gates.log">Gate regression</a></div>
-    </section>
-    <section aria-labelledby="engine-heading"><h2 id="engine-heading">One engine, different programs</h2><p>PIO-plus uses a 16-bit instruction set, 64 writable program words, four TX words and eight RX words, and programmable pin control. The management SPI port loads a program and exchanges data. The program controls which pins are driven, when they change, and when the engine samples them.</p><a class="secondary" href="https://github.com/noiceofnanda/PIO/tree/main/model/asm">Browse assembly examples</a></section>
-  </main>
-  <footer><a href="https://github.com/noiceofnanda/PIO">PIO-plus on GitHub</a></footer>
-</body>
-</html>
+<header><a class="brand" href="#top">PIO<span>+</span> Optimized</a>
+<nav><a href="#programs">Programs</a><a href="#layout">Layout</a><a href="https://github.com/noiceofnanda/PIO/tree/optimized">GitHub ↗</a></nav></header>
+<main id="top">
+<div class="intro">
+<small>Tiny Tapeout &nbsp; / &nbsp; IHP 130 nm CMOS5L</small>
+<h1>Two engines.<br><span>One clock.</span></h1>
+<p>PIO-plus Optimized runs two serial programs at independent rates. Load each over management SPI, choose its pins and set its divider. The engines handle each edge.</p>
+<a class="button" href="https://github.com/noiceofnanda/PIO/blob/optimized/docs/submission.md">Read the design</a>
+<a class="secondary" href="https://github.com/noiceofnanda/PIO/actions/runs/52938427550">16/16 gate tests passed ↗</a>
+</div>
+<figure><a href="waveforms/concurrent.svg"><img src="waveforms/concurrent.svg" width="1100" height="365" alt="UART TX sends 0xA5 entirely within the active chip select of a 16-bit SPI transfer of 0x8F00"></a>
+<figcaption><b>Inside the SPI frame</b> &nbsp; Engine 0 holds chip select low for 166.660 µs. Engine 1 starts UART TX at 49.298 µs and finishes at 113.295 µs. <a href="https://github.com/noiceofnanda/PIO/blob/optimized/eco10/waves/icarus.vcd">Pin trace ↗</a></figcaption></figure>
+<section id="programs"><small>01 &nbsp; / &nbsp; Programs</small><h2>Change the protocol in assembly.</h2>
+<p>Each engine has 64 instruction words, four TX slots, eight RX slots and a programmable CRC unit. Both share the host port and 20 protocol pins. Hardware rejects overlapping exclusive claims.</p>
+<div class="grid">
+<article><strong>01</strong><h3>SPI + UART</h3>Two separate start commands launch overlapping transfers. The SPI program uses side-set for clock edges while UART uses instruction delays.<a href="https://github.com/noiceofnanda/PIO/blob/optimized/docs/eco10.md#example-programs">Compare the loops ↗</a></article>
+<article><strong>02</strong><h3>JTAG scan</h3>We reused the SPI pins after routing. In 27 rising TCK edges, the 22-instruction program sends 0x96B3, receives 0xA53D and returns to idle.<a href="https://github.com/noiceofnanda/PIO/blob/optimized/model/asm/jtag_dr.asm">Read the DR scan ↗</a></article>
+<article><strong>03</strong><h3>Fault isolation</h3>One engine hits an illegal instruction. The other continues serving its FIFO and returns 0xCAFE. The suite also checks shared open-drain release.<a href="https://github.com/noiceofnanda/PIO/blob/optimized/rtl/tb_tt.v">Inspect the testbench ↗</a></article>
+</div>
+<p>Other cases cover I²C reads, writes and NACKs, PS/2 reception, UART overrun recovery and two fixed USB low-speed TX packets with host-supplied CRC.</p>
+<a href="https://github.com/noiceofnanda/PIO/blob/optimized/docs/isa.md">Instruction set</a> · <a href="https://github.com/noiceofnanda/PIO/blob/optimized/docs/host.md">Host interface</a> · <a href="https://github.com/noiceofnanda/PIO/blob/optimized/model/isa.py">Assembler</a>
+</section>
+<section id="layout"><small>02 &nbsp; / &nbsp; Physical design</small><h2>Two engines in 8 × 4 tiles.</h2>
+<div class="grid metrics"><article>Clock target<strong>60 MHz</strong></article><article>Standard-cell area<strong>0.585 mm²</strong></article><article>Utilization<strong>48.4%</strong></article></div>
+<p>Extracted timing passed at three corners. The smallest setup margin was +2.73 ns at slow and the smallest hold margin was +0.04 ns at fast.</p>
+<a class="button" href="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&amp;model=https%3A%2F%2Fraw.githubusercontent.com%2Fnoiceofnanda%2FPIO%2Foptimized%2Feco10%2Ftt_um_pio_plus_v15.gds">Explore the 3D layout</a>
+<a class="secondary" href="https://raw.githubusercontent.com/noiceofnanda/PIO/optimized/eco10/tt_um_pio_plus_v15.gds">Download GDS ↓</a>
+</section>
+<section><small>03 &nbsp; / &nbsp; Verification</small><h2>16 cases. 19 checks passed.</h2>
+<p>GitHub Actions packaged the routed files, passed Tiny Tapeout precheck and ran all 16 cases with Icarus 13 and the original IHP cell models. The dual-engine and stress tests report multiple passes. These functional simulations omit SDF delays. Timing evidence comes from separate static analysis.</p>
+<a href="https://github.com/noiceofnanda/PIO/actions/runs/52938427550">Hosted run ↗</a> · <a href="https://github.com/noiceofnanda/PIO/actions/runs/52938427550/job/163899303436">Gate log ↗</a> · <a href="https://github.com/noiceofnanda/PIO/blob/optimized/README.md#implementation-evidence">Timing reports ↗</a></section>
+</main><footer>PIO-plus Optimized &nbsp; / &nbsp; Protocol Emulator ASIC Competition</footer>
+</body></html>

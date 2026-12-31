@@ -1,6 +1,6 @@
 # Two-engine host interface
 
-ECO10 uses DUAL=1, the default in this reconstruction. The archived patch uses an explicit parameter override. The original single-engine files remain under layout/.
+PIO-plus Optimized uses DUAL=1, the default in this reconstruction. The archived patch uses an explicit parameter override. The original single-engine files remain under layout/.
 
 Management SPI register 0x0B selects lane 0 or 1 for subsequent transactions.
 It reads back the selection and resets to zero. Other values set ACCESS_ERROR
@@ -57,5 +57,5 @@ no I²C bus arbitration. Coordinate bus access in software.
 The [pin proof](../formal/prove_pin_ownership.py) uses arbitrary decoded
 host inputs, two 32-word lanes and CRC disabled. Its reset base and
 inductive step cover RTL ownership and safe masks. A deliberately removed
-peer check must break the proof. It does not check SPI decoding, ECO10
+peer check must break the proof. It does not check SPI decoding, optimized
 gate connectivity or external electrical behavior.

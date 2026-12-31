@@ -32,7 +32,7 @@ The design draws on RP2040 PIO concepts. PIO-plus adds a programmable reflected 
 
 ## What we tested
 
-| Demonstration | Original evidence | Optimized (ECO10) evidence |
+| Demonstration | Original evidence | Optimized evidence |
 |---|---|---|
 | [JTAG 16-bit data-register scan](#jtag-data-register-scan) | No replay | Dual RTL + hosted routed gates |
 | SPI mode 0 and UART TX | RTL + archived gates | Dual RTL + routed gates |
@@ -45,7 +45,7 @@ The design draws on RP2040 PIO concepts. PIO-plus adds a programmable reflected 
 | Concurrent SPI + UART TX | Single engine | Dual RTL + routed gates |
 | Interleaved two-engine FIFO traffic and fault isolation | Single engine | Dual RTL + routed gates |
 
-**Hosted verification passed 16/16 on December 31, 2026.** [Run 52938427550](https://github.com/noiceofnanda/PIO/actions/runs/52938427550) packaged the existing ECO10 layout, passed Tiny Tapeout precheck and ran all 16 functional gate cases from scratch, including JTAG, with 19 expected PASS messages. [Review the gate log](https://github.com/noiceofnanda/PIO/actions/runs/52938427550/job/163899303436) or check the archived logs locally with `python3 scripts/check_icarus.py`.
+**Hosted verification passed 16/16 on December 31, 2026.** [Run 52938427550](https://github.com/noiceofnanda/PIO/actions/runs/52938427550) packaged the existing optimized layout, passed Tiny Tapeout precheck and ran all 16 functional gate cases from scratch, including JTAG, with 19 expected PASS messages. [Review the gate log](https://github.com/noiceofnanda/PIO/actions/runs/52938427550/job/163899303436) or check the archived logs locally with `python3 scripts/check_icarus.py`.
 
 The separate [local summary](eco10/icarus/summary.txt) combines the original 15 cases with the [local JTAG replay](eco10/icarus/jtag.log). Icarus 13 used the complete routed netlist and original IHP models at a nominal 60 MHz with no SDF annotation. See the [replay instructions](docs/eco10.md#icarus-four-state-regression) and [concurrent pin trace](eco10/waves/icarus.vcd). Timing evidence comes from separate extracted STA reports.
 
@@ -79,7 +79,7 @@ This simulated target selects a custom 16-bit register on reset. The example cov
 
 ## Implementation evidence
 
-| Metric | Original fallback | Optimized (ECO10) |
+| Metric | Original fallback | Optimized |
 |---|---:|---:|
 | Engines | 1 | 2 |
 | Instruction words | 64 | 128 |
@@ -88,7 +88,7 @@ This simulated target selects a custom 16-bit register on reset. The example cov
 | Allocation | 8×4 | 8×4 |
 | Target clock | 60 MHz | 60 MHz |
 
-| ECO10 extracted STA | Setup slack | Hold slack |
+| Optimized extracted STA | Setup slack | Hold slack |
 |---|---:|---:|
 | [Slow](eco10/logs/sta-slow.log) | +2.73 ns | +0.47 ns |
 | [Typical](eco10/logs/sta-typ.log) | +7.31 ns | +0.20 ns |
@@ -98,6 +98,6 @@ KLayout DRC (Tiny Tapeout precheck) passed locally, with zero reported markers. 
 
 ## Which files to review
 
-Use [eco10/](eco10/) for the optimized GDS, LEF, netlist and checksums. The historical [layout/](layout/) directory, project page and [previous README](README-legacy.md) describe the original single-engine design. The [packaging workflow](.github/workflows/local-gds.yaml) checks the existing routed files. The separate experimental hardening workflow produces a new layout.
+Use [optimized physical files](eco10/) for the optimized GDS, LEF, netlist and checksums. The historical [layout/](layout/) directory and [previous README](README-legacy.md) describe the original single-engine design. The [packaging workflow](.github/workflows/local-gds.yaml) checks the existing routed files. The separate experimental hardening workflow produces a new layout.
 
 AI assistance was used to develop and revise RTL, explore CRC and timing optimizations, prepare verification and physical-design scripts, analyze failures, reconstruct this source snapshot and write documentation. [Reproduction notes](docs/eco10.md) describe what was exercised and the limits of that evidence.

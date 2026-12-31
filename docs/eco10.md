@@ -1,4 +1,4 @@
-# Reproducing ECO10
+# Reproducing PIO-plus Optimized
 
 The [timing patch](../eco10/V2-timing.patch) applies to original commit 644c3c5d31a03ff069694e3a0c139d45f38b6e6c and already includes the dual prototype. The original local Git history could not be recovered. The top now defaults to DUAL=1, matching the physical build. No other RTL logic changed after patch recovery. The new tests, documentation and packaging workflow are local additions.
 
@@ -48,7 +48,7 @@ The configuration sweep selects one lane. The dual and stress tests use two. The
 
 The [local precheck](../eco10/precheck/results.md) used the IHP SG13CMOS5L main deck in KLayout 0.30.4 tiled mode. The archived hierarchical LVS comparison matched 36 circuit pairs. A CLI version mismatch required a separate strict check of all 45 ports with KLayout Python 0.30.14 after restoring the case of schematic names from the CDL.
 
-The manual custom GDS workflow packages ECO10. Rehardening can produce a different layout. The original layout directory is retained only as a fallback.
+The manual custom GDS workflow packages the optimized layout. Rehardening can produce a different layout. The original layout directory is retained only as a fallback.
 
 ## Routed functional simulation
 
@@ -71,9 +71,9 @@ JOBS=2 bash scripts/icarus-full.sh
 python3 scripts/check_icarus.py
 ```
 
-The runner checks the ECO10 input hashes and compiles the complete routed netlist once. Each case starts a new simulator process with an independent reset. To repeat selected cases, append their names to the shell command, for example `dual stress ps2_only`. The checker always evaluates the entire log directory. It requires case-specific messages and a final simulator finish record.
+The runner checks the optimized input hashes and compiles the complete routed netlist once. Each case starts a new simulator process with an independent reset. To repeat selected cases, append their names to the shell command, for example `dual stress ps2_only`. The checker always evaluates the entire log directory. It requires case-specific messages and a final simulator finish record.
 
-The [stored logs](../eco10/icarus/) combine 14 runs with the earlier [dual-engine run](../eco10/icarus/dual.log) on the same ECO10 netlist. The earlier bench predates the fixture selectors, so its finish line number differs. Its trace was archived as [icarus.vcd](../eco10/waves/icarus.vcd). The 16.666 ns clock period models approximately 60 MHz. The tests exercise digital functionality without extracted delays.
+The [stored logs](../eco10/icarus/) include the JTAG replay and 14 runs with the earlier [dual-engine run](../eco10/icarus/dual.log) on the same optimized netlist. The earlier bench predates the fixture selectors, so its finish line number differs. Its trace was archived as [icarus.vcd](../eco10/waves/icarus.vcd). The 16.666 ns clock period models approximately 60 MHz. The tests exercise digital functionality without extracted delays.
 
 The Icarus path uses the complete netlist and original IHP models from IHP-Open-PDK revision 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008. The functional simulation does not load an SDF file. The published Verilator results stand separately.
 

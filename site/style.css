@@ -1,22 +1,31 @@
-:root{color-scheme:dark;--paper:#eef2f5;--muted:#a9b7c8;--line:#293846;--mint:#9af3d9;--bg:#101820}
+:root{color-scheme:dark;--ink:#f3f8fd;--mint:#64efd1;--line:#2a4054;--muted:#b4c6d5}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--paper);font:1rem/1.65 system-ui,sans-serif}
-a{color:var(--mint);text-underline-offset:.25em}
-a:focus-visible{outline:2px solid var(--mint);outline-offset:5px}
-header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(1rem,5vw,4rem)}
-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.15rem;border-bottom:1px solid var(--line)}
-nav{display:flex;flex-wrap:wrap;gap:clamp(.65rem,4vw,2rem)}
-nav a,.brand{text-decoration:none;color:var(--paper)}
-.brand{font:700 1.65rem ui-monospace,monospace}.brand span{color:var(--mint)}
-section{padding-block:clamp(2rem,6vw,4rem);border-bottom:1px solid var(--line)}
-.hero{padding-top:clamp(3rem,9vw,7rem)}
-.eyebrow{color:var(--mint);font:.9rem ui-monospace,monospace;letter-spacing:.12em}
-h1,h2,p{margin-top:0}h1{font-size:clamp(4rem,13vw,9rem);letter-spacing:-.08em;line-height:1;margin-bottom:1rem}h2{font-size:clamp(1.8rem,4vw,2.85rem);letter-spacing:-.045em;line-height:1.2;margin-bottom:1rem}
-p{max-width:68ch}.lead{font-size:clamp(1.15rem,3vw,1.55rem);color:var(--muted);margin-bottom:1.6rem}
-.button,.secondary{display:inline-block;padding:.65rem .95rem;margin:.15rem .4rem .15rem 0;border-radius:.25rem}.button{color:#0c2420;background:var(--mint);text-decoration:none;font-weight:750}.secondary{border:1px solid var(--line);color:var(--paper)}
-.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}.section-head p,.note,dt{color:var(--muted)}
-figure{margin:0 0 1rem;border:1px solid var(--line);background:#080d12}img{display:block;width:100%;height:auto}.note{margin:.65rem 0 0}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 1.3rem;border:1px solid var(--line)}dl div{padding:.8rem 1rem;border:1px solid var(--line)}dt{font-size:.9rem}dd{margin:0;color:var(--mint);font:700 clamp(1.2rem,3vw,1.75rem) ui-monospace,monospace}footer{padding-block:1.5rem}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.waveform figcaption{padding:.65rem 1rem;color:var(--muted);background:var(--bg)}
+body{margin:auto;background:#081421;color:var(--ink);font:17px/1.6 system-ui,sans-serif;width:min(1100px,90%)}
+header,nav{display:flex;align-items:center;gap:clamp(12px,3vw,34px);flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding:22px 0}
+a,span,strong,small{color:var(--mint)}
+a{text-underline-offset:5px}
+a:hover{color:white}
+nav a,.brand{color:var(--ink);text-decoration:none}
+nav{font-size:15px}
+.brand{font-size:21px;font-weight:750;letter-spacing:-1px}
+.intro,section{padding:clamp(40px,6vw,72px) 0}
+small,footer,strong{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3{line-height:1.04;letter-spacing:-.05em;margin:20px 0}
+h1{font-size:clamp(42px,9vw,100px)}
+h2{font-size:clamp(34px,5vw,56px)}
+h3{color:white;font-size:27px}
+p{max-width:72ch;color:var(--muted);margin:20px 0 28px}
+.intro p{font-size:clamp(18px,2vw,22px);max-width:60ch}
+.button,.secondary{display:inline-block;margin:6px 20px 6px 0;font-weight:650}
+.button{padding:12px 20px;border-radius:7px;background:var(--mint);color:#081421;text-decoration:none}
+.button:hover{background:white;color:#081421}
+figure{margin:0 0 48px}
+img{display:block;width:100%;height:auto;border-radius:12px}
+figcaption,footer{color:var(--muted);font-size:15px;padding:18px 0}
+section,footer{border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:14px;margin:30px 0}
+article{background:#102235;border:1px solid var(--line);border-radius:12px;padding:25px;color:var(--muted)}
+article a{display:block;margin-top:20px}
+.metrics strong{display:block;font:650 34px system-ui;letter-spacing:-.04em;text-transform:none}
+footer{font-size:12px;padding:30px 0}

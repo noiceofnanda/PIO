@@ -1,4 +1,4 @@
-name: Package ECO10 dual-engine GDS
+name: Package Optimized GDS
 
 on:
   workflow_dispatch:

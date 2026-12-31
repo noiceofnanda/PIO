@@ -1,4 +1,4 @@
-> Historical V1 documentation. For ECO10 use the [V2 guide](eco10.md) and [repository overview](../README.md).
+> Historical V1 documentation. For PIO-plus Optimized use the [dual-engine guide](eco10.md) and [repository overview](../README.md).
 
 # PIO-plus
 

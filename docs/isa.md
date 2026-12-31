@@ -10,7 +10,7 @@ This reference describes the signed-off RTL and its Python assembler. See the [h
 | CRC, CRCPOLY | 16 | CRC unit (see below); both 0 at (re)start |
 | PC | 5 (32-word) / 6 (64-word) | wraps from `wrap_top` to `wrap_bottom` |
 | out_lat, dirs | 16 | output latch / direction, reset from `Cfg.out_reset` / `Cfg.dirs_reset` |
-| TX / RX FIFO | 16-bit words | Four TX words and eight RX words per ECO10 engine |
+| TX / RX FIFO | 16-bit words | Four TX words and eight RX words per optimized engine |
 | Program memory | 32 or 64 x 16 | `Cfg.mem_words`; 64 = two 32-word banks |
 
 ## 2. Instruction word

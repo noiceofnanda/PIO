@@ -66,7 +66,7 @@ Separate checks target different failure modes. The [Python model](../model/) su
 
 The original single engine used 0.274 mm² of standard cells. Two engines use 0.585 mm² within the same 8×4 IHP CMOS5L allocation. Utilization rose from 22.64% to 48.4%. The extra area buys a second writable program and independent scheduling. Pin count and management bandwidth stay fixed.
 
-The submitted layout candidate is the locally hardened and repaired ECO10 checkpoint. Packaging preserves that checkpoint. A fresh RTL build can produce a different layout. [Extracted timing reports](../README.md#implementation-evidence) show positive slack at three corners at 60 MHz. Slow setup is +2.73 ns and fast hold is +0.04 ns. A layout change warrants fresh extraction and timing checks. [Reproduction notes](eco10.md) document source recovery and local LVS checks. These results cover simulation and physical verification before fabrication.
+The submitted layout candidate is the locally hardened and repaired optimized checkpoint. Packaging preserves that checkpoint. A fresh RTL build can produce a different layout. [Extracted timing reports](../README.md#implementation-evidence) show positive slack at three corners at 60 MHz. Slow setup is +2.73 ns and fast hold is +0.04 ns. A layout change warrants fresh extraction and timing checks. [Reproduction notes](eco10.md) document source recovery and local LVS checks. These results cover simulation and physical verification before fabrication.
 
 ## AI assistance
 

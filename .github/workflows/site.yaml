@@ -21,7 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
-      - run: cp layout/layout.png site/layout.png
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

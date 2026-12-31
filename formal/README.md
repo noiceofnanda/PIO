@@ -10,5 +10,5 @@ the invariant on the first cycle and proves preservation on the next.
 An unconstrained 35-bit vector replaces SPI outputs. The negative control
 mutates only a temporary in-memory copy. Removing one peer check must yield
 a counterexample. The proof checks two lanes with ADDR_WIDTH=5 and
-ENABLE_CRC=0. It does not cover ECO10 gate behavior, clocks, electrical
+ENABLE_CRC=0. It does not cover optimized gate behavior, clocks, electrical
 contention or host SPI decoding. See [local results](../eco10/logs/formal.log).

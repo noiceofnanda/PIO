@@ -1,6 +1,6 @@
 # Parallel programmable CRC experiment
 
-ECO10 uses the parallel CRC architecture. The original single-engine layout remains in layout/.
+PIO-plus Optimized uses the parallel CRC architecture. The original single-engine layout remains in layout/.
 
 The instruction encoding, count semantics (zero encodes sixteen), state
 width, reflected polynomial, source selection and retirement timing remain
