@@ -1,6 +1,6 @@
 # PIO-plus Optimized
 
-[Competition write-up](docs/submission.md) · [Hosted verification passed](https://github.com/noiceofnanda/PIO/actions/runs/52922628317) · [Assembler](model/isa.py) · [Example programs](model/asm/)
+[Competition write-up](docs/submission.md) · [Hosted verification passed](https://github.com/noiceofnanda/PIO/actions/runs/52938427550) · [Assembler](model/isa.py) · [Example programs](model/asm/)
 
 PIO-plus Optimized is a dual-engine programmable I/O processor for Tiny Tapeout. Each engine has its own program memory, clock divider, FIFOs and CRC unit. A host loads assembly programs over SPI to add serial protocols within the chip's timing, memory and pin limits.
 
@@ -34,7 +34,7 @@ The design draws on RP2040 PIO concepts. PIO-plus adds a programmable reflected 
 
 | Demonstration | Original evidence | Optimized (ECO10) evidence |
 |---|---|---|
-| [JTAG 16-bit data-register scan](#jtag-data-register-scan) | No replay | Dual RTL + routed gates, separate local test |
+| [JTAG 16-bit data-register scan](#jtag-data-register-scan) | No replay | Dual RTL + hosted routed gates |
 | SPI mode 0 and UART TX | RTL + archived gates | Dual RTL + routed gates |
 | UART RX and overrun recovery | RTL + archived gates | Dual RTL + routed gates |
 | I²C read, write and NACK fixtures | RTL + archived gates | Dual RTL + routed gates |
@@ -45,9 +45,9 @@ The design draws on RP2040 PIO concepts. PIO-plus adds a programmable reflected 
 | Concurrent SPI + UART TX | Single engine | Dual RTL + routed gates |
 | Interleaved two-engine FIFO traffic and fault isolation | Single engine | Dual RTL + routed gates |
 
-**Hosted verification passed on December 31, 2026.** [Run 52922628317](https://github.com/noiceofnanda/PIO/actions/runs/52922628317) packaged the existing ECO10 layout, passed Tiny Tapeout precheck and ran all 15 functional gate cases from scratch with 18 expected PASS messages. [Review the gate log](https://github.com/noiceofnanda/PIO/actions/runs/52922628317/job/163848621262) or check the archived logs locally with `python3 scripts/check_icarus.py`.
+**Hosted verification passed 16/16 on December 31, 2026.** [Run 52938427550](https://github.com/noiceofnanda/PIO/actions/runs/52938427550) packaged the existing ECO10 layout, passed Tiny Tapeout precheck and ran all 16 functional gate cases from scratch, including JTAG, with 19 expected PASS messages. [Review the gate log](https://github.com/noiceofnanda/PIO/actions/runs/52938427550/job/163899303436) or check the archived logs locally with `python3 scripts/check_icarus.py`.
 
-The separate [local summary](eco10/icarus/summary.txt) includes 14 fresh cases and the earlier concurrent [dual-engine run](eco10/icarus/dual.log). Icarus 13 used the complete routed netlist and original IHP models at a nominal 60 MHz with no SDF annotation. See the [replay instructions](docs/eco10.md#icarus-four-state-regression) and [concurrent pin trace](eco10/waves/icarus.vcd). Timing evidence comes from separate extracted STA reports.
+The separate [local summary](eco10/icarus/summary.txt) combines the original 15 cases with the [local JTAG replay](eco10/icarus/jtag.log). Icarus 13 used the complete routed netlist and original IHP models at a nominal 60 MHz with no SDF annotation. See the [replay instructions](docs/eco10.md#icarus-four-state-regression) and [concurrent pin trace](eco10/waves/icarus.vcd). Timing evidence comes from separate extracted STA reports.
 
 The [pin ownership proof](formal/README.md) passed reset, induction and mutation checks for dual RTL with 32 words per lane and CRC disabled. It abstracts management SPI and does not prove the routed netlist.
 
@@ -75,7 +75,7 @@ The [testbench target](rtl/tb_tt.v) drives TDO after falling TCK edges and sampl
 | `bash scripts/jtag.sh rtl` | [Dual-engine RTL](eco10/logs/jtag-rtl.log) |
 | `bash scripts/jtag.sh gates` | [Routed netlist and IHP model checksums](eco10/logs/jtag-gates.log) |
 
-This simulated target selects a custom 16-bit register on reset. The example covers that DR path only. It does not exercise an instruction scan, IDCODE discovery, a multi-device chain or physical hardware. These local tests are separate from the 15 hosted cases above. The gate simulation uses functional models without SDF.
+This simulated target selects a custom 16-bit register on reset. The example covers that DR path only. It does not exercise an instruction scan, IDCODE discovery, a multi-device chain or physical hardware. The hosted regression repeats the same scan and requires the exact edge count, both data words and the final idle state. The gate simulation uses functional models without SDF.
 
 ## Implementation evidence
 

@@ -1,6 +1,6 @@
 # PIO-plus Optimized | Jane Street Protocol Emulator ASIC Competition
 
-[Overview](../README.md) · [Hosted results](https://github.com/noiceofnanda/PIO/actions/runs/52922628317) · [Design files](../eco10/) · [Original single-engine write-up](submission-original.md)
+[Overview](../README.md) · [Hosted results](https://github.com/noiceofnanda/PIO/actions/runs/52938427550) · [Design files](../eco10/) · [Original single-engine write-up](submission-original.md)
 
 ## Can one protocol keep time while another is busy?
 
@@ -42,15 +42,21 @@ Three design choices extend the PIO-style instruction model.
 
 The management link limits sustained streaming. At the tested 1 MHz, a 24-bit transaction takes at least 24 µs to move up to 16 payload bits. Both lanes share that budget. Locally timed edges can be much faster than host replenishment. The programmable [CRC step](timing-crc.md) lets a program update a running checksum on chip. The two USB low-speed examples are fixed TX-only packets with host-supplied CRC.
 
+## Adding JTAG after routing
+
+We reused the SPI pins for a [22-instruction JTAG program](../model/asm/jtag_dr.asm) without changing the RTL or routed layout. The loop shifts 15 bits with TMS low. On the final shift, side-set raises TMS so the same rising edge transfers bit 16 and leaves Shift-DR.
+
+The hosted [gate log](https://github.com/noiceofnanda/PIO/actions/runs/52938427550/job/163899303436) records 27 rising TCK edges, 16 shifts and a return to idle. The simulated target received `0x96B3` and the host read `0xA53D`. This [demonstration](../README.md#jtag-data-register-scan) covers a custom data register selected at reset. Instruction scans, device discovery and multi-device chains remain untested.
+
 ## What the evidence establishes
 
-[Hosted run 52922628317](https://github.com/noiceofnanda/PIO/actions/runs/52922628317) passed all three jobs on [commit 7548f6f](https://github.com/noiceofnanda/PIO/commit/7548f6f6b6d90c535a719b84a1727b46265d9b9a).
+[Hosted run 52938427550](https://github.com/noiceofnanda/PIO/actions/runs/52938427550) passed all three jobs on [commit aa54c27](https://github.com/noiceofnanda/PIO/commit/aa54c27cb8cf9430af54ac99b2c10b1cad170dcd).
 
 | Check | Result and scope |
 |---|---|
-| [Custom GDS packaging](https://github.com/noiceofnanda/PIO/actions/runs/52922628317/job/163846153387) | Checked SHA-256 digests and compared the packaged GDS, LEF and Verilog byte for byte with the routed files. |
-| [Tiny Tapeout precheck](https://github.com/noiceofnanda/PIO/actions/runs/52922628317/job/163848621279) | Passed on the packaged layout. The separate [local report](../eco10/precheck/results.md) lists the KLayout DRC and integration checks. |
-| [Functional gate regression](https://github.com/noiceofnanda/PIO/actions/runs/52922628317/job/163848621262) | Icarus 13 ran 15 cases from clean logs. All 18 expected PASS messages appeared. The dual case reports three checks and stress reports two. |
+| [Custom GDS packaging](https://github.com/noiceofnanda/PIO/actions/runs/52938427550/job/163898299125) | Checked SHA-256 digests and compared the packaged GDS, LEF and Verilog byte for byte with the routed files. |
+| [Tiny Tapeout precheck](https://github.com/noiceofnanda/PIO/actions/runs/52938427550/job/163899303417) | Passed on the packaged layout. The separate [local report](../eco10/precheck/results.md) lists the KLayout DRC and integration checks. |
+| [Functional gate regression](https://github.com/noiceofnanda/PIO/actions/runs/52938427550/job/163899303436) | Icarus 13 passed 16/16 cases, including JTAG, from clean logs. All 19 expected PASS messages appeared. The dual case reports three checks and stress reports two. |
 
 The custom packaging action supplied the PDK name without the version needed by the stock gate installer. Our [workflow](../.github/workflows/local-gds.yaml) compares the downloaded netlist with the repository copy, checks the archived IHP cell model hashes and simulates the matching copy. No SDF delays are loaded. See the [protocol coverage table](../README.md#what-we-tested) and [replay instructions](eco10.md#icarus-four-state-regression).
 
