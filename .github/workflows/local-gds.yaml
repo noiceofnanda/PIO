@@ -60,7 +60,7 @@ jobs:
           make -j2
           make install
           echo "$RUNNER_TEMP/iv/bin" >> "$GITHUB_PATH"
-      - name: Run all 15 functional gate cases from scratch
+      - name: Run all 16 functional gate cases from scratch
         run: |
           rm -f eco10/icarus/*.log eco10/icarus/summary.txt
           JOBS=2 bash scripts/icarus-full.sh

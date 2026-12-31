@@ -4,6 +4,7 @@ import re
 
 logs = Path(__file__).resolve().parents[1] / "eco10" / "icarus"
 expected = {
+    "jtag": ["JTAG DR scan: 27 TCK edges, 16 shifts, target=96b3 host=a53d, idle"],
     "dual": ["concurrent SPI and UART", "shared open drain", "pending STOP"],
     "stress": ["interleaved two-lane", "lane 1 illegal instruction"],
     "rx_only": ["UART RX overrun"],

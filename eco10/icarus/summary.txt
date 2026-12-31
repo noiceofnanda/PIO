@@ -1,3 +1,4 @@
+PASS jtag 1
 PASS dual 3
 PASS stress 2
 PASS rx_only 1
@@ -13,4 +14,4 @@ PASS i2c_write 1
 PASS i2c_write_nack 1
 PASS usb_data0 1
 PASS usb_stuffed_token 1
-15 cases, 18 PASS markers
+16 cases, 19 PASS markers
