@@ -1,6 +1,6 @@
 # PIO-plus Optimized
 
-[Competition write-up](docs/submission.md) · [Hosted verification passed](https://github.com/noiceofnanda/PIO/actions/runs/52938427550) · [Assembler](model/isa.py) · [Example programs](model/asm/)
+[Live website](https://noiceofnanda.github.io/PIO/) · [Competition write-up](docs/submission.md) · [Hosted verification passed](https://github.com/noiceofnanda/PIO/actions/runs/52938427550) · [Assembler](model/isa.py) · [Example programs](model/asm/)
 
 PIO-plus Optimized is a dual-engine programmable I/O processor for Tiny Tapeout. Each engine has its own program memory, clock divider, FIFOs and CRC unit. A host loads assembly programs over SPI to add serial protocols within the chip's timing, memory and pin limits.
 
