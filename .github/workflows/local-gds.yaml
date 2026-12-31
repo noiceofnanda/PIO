@@ -41,4 +41,33 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
+      - uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+      - name: Check packaged netlist and archived IHP models
+        run: |
+          cmp tt_submission/tt_um_pio_plus_v15.v eco10/tt_um_pio_plus_v15.v
+          (cd eco10 && sha256sum -c SHA256SUMS)
+      - name: Build Icarus Verilog 13
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bison flex gperf autoconf build-essential
+          git clone --depth 1 --branch v13_0 https://github.com/steveicarus/iverilog.git "$RUNNER_TEMP/iverilog"
+          cd "$RUNNER_TEMP/iverilog"
+          test "$(git rev-parse HEAD)" = dfeee909ed9f20b4870dd93423156c0170c0e1ff
+          sh autoconf.sh
+          ./configure --prefix="$RUNNER_TEMP/iv"
+          make -j2
+          make install
+          echo "$RUNNER_TEMP/iv/bin" >> "$GITHUB_PATH"
+      - name: Run all 15 functional gate cases from scratch
+        run: |
+          rm -f eco10/icarus/*.log eco10/icarus/summary.txt
+          JOBS=2 bash scripts/icarus-full.sh
+          python3 scripts/check_icarus.py | tee eco10/icarus/summary.txt
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: icarus-gate-logs
+          path: eco10/icarus/
