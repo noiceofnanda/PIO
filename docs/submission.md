@@ -1,124 +1,67 @@
-> Historical V1 documentation. For ECO10 use the [V2 guide](eco10.md) and [repository overview](../README.md).
+# PIO-plus Optimized | Jane Street Protocol Emulator ASIC Competition
 
-# PIO-plus
+[Overview](../README.md) · [Hosted results](https://github.com/noiceofnanda/PIO/actions/runs/52922628317) · [Design files](../eco10/) · [Original single-engine write-up](submission-original.md)
 
-PIO-plus is a programmable digital protocol engine for Tiny Tapeout's IHP
-CMOS5L shuttle. A host uploads 16-bit instructions over management SPI.
-Programs control pin values, output enables, sampling, waits and delays.
-Changing the instructions and pin configuration lets the same chip speak a
-different protocol after fabrication.
+## Can one protocol keep time while another is busy?
 
-## Architecture
+A UART must hold each bit for a fixed interval. An SPI transaction may already be in progress when the UART byte becomes ready. Sharing one instruction stream would require a combined schedule for both protocols. We gave each program its own execution engine instead.
 
-The submitted implementation has one execution lane, 64 writable instruction
-words, four TX FIFO entries, eight RX FIFO entries and a programmable CRC unit.
-The engine executes on clock enables derived from the system clock. Side-set
-lets an instruction update a separate pin field, such as the serial clock,
-while shifting or sampling data. The program memory fetch uses a registered
-one-hot selector to shorten the instruction read path. APPLY validates staged
-configuration and computes pin masks before execution. The program and pin
-configuration remain writable through the host interface while stopped.
+In the routed simulation, engine 0 transmits SPI word **0x8F00**. Engine 1 sends **0xA5** as an 8N1 UART frame. The host starts them with separate SPI commands. Measure time from the falling edge of chip select. UART starts at **49.298 µs** and ends at **113.295 µs**, before chip select rises at **166.660 µs**. The SPI fixture holds MISO high and checks for **0xFFFF** on receive.
 
-[Instruction set](isa.md) · [Host register map](host.md) ·
-[RTL implementation](rtl.md)
+![UART frame entirely inside the SPI transaction](../eco10/waves/concurrent.svg)
 
-## Assemble and load a program
+[Pin trace](../eco10/waves/icarus.vcd) · [Testbench](../rtl/tb_tt.v) · [Register settings and assembly](eco10.md#example-programs)
 
-For a smoke test, run this from the project root. `spi_master()` assembles
-`model/asm/spi_read.asm` and returns the words, labels, pin config and pad claim.
+## Programming the same chip for different wire timings
 
-```sh
-cd model
-python -c "from protocols import spi_master; cfg, words, labels, claim = spi_master(); print(list(map(hex, words)))"
-```
+Each engine has 64 writable 16-bit instructions, a divider, scratch and shift registers, four TX words, eight RX words and a programmable reflected CRC unit. The engines share the system clock, host SPI and physical pins. The host selects a register bank through address `0x0B`. Switching banks leaves both instruction streams running.
 
-For a new program, configure `Cfg`, call `assemble(source, cfg)` and
-`apply_wrap(cfg, labels)`, then use the host register map to load the words and
-configuration. `rtl/run_rtl.py` shows the exact register sequence used for the
-SPI and I²C fixtures, including program writes, configuration, APPLY, TX data
-and RUN.
+| Program | Pins in this fixture | Divider | Timing mechanism |
+|---|---|---:|---|
+| [SPI mode 0](../model/asm/spi_read.asm) | UO0–2 and UI0 | 100 | Side-set places clock edges alongside shift instructions |
+| [UART TX](../model/asm/uart_tx.asm) | UO3 | 32 | Delay fields and a counted loop set the bit period |
 
-On the demo board, assert `rst_n`, release it with `ena` active and wait at
-least 64 system clocks for program scrubbing. Reload after power loss or
-reselection. At a 60 MHz system clock, start with 1 MHz management SPI mode 0.
-Management pins are UI5 (CS_N), UI6 (SCLK), UI7 (MOSI), and UO7 (MISO).
-Each frame is one command byte followed by one 16-bit data word, MSB first.
-Keep CS low through synchronized sampling of the final rising edge. Write
-program words from address `0x40`, stage the configuration, then issue APPLY
-(`0x10` to control register `0x00`) and RUN (`0x01` to `0x00`) when ready.
-I²C uses external pull-ups on SDA and SCL.
+The UART loop makes the timing calculation visible.
 
-The [MicroPython bring-up driver](../drivers/README.md) provides management
-SPI read, write and program load operations for the DemoBoard SDK. Its SPI
-framing was checked with mocked SDK ports. Physical board bring-up remains
-open. See the [streaming envelope](host.md#streaming-envelope) for the
-management link's payload budget.
+~~~asm
+bits:   out pins, 1 [10]
+        jmp x--, bits
+~~~
 
-The [SPI-to-PS/2 replay](ps2.md) demonstrates post-fabrication programmability
-on the same design. It completes an SPI transfer, stops the engine, then loads
-a 22-word PS/2 receiver and checks valid and malformed frames without a second
-reset. The replay passed on RTL and the signed-off routed netlist.
+The output instruction takes one tick plus ten ticks of delay. The branch takes one more. At 60 MHz with divider 32, each bit lasts 12 × 32 / 60 MHz = **6.4 µs**. Ten bits take **64 µs**, matching the trace to clock rounding. Changing the divider changes the rate without editing the loop.
 
-## Verification evidence
+To add a protocol, start with an [assembly example](../model/asm/), budget ticks between edges and encode the program with [assemble](../model/isa.py). Stop the selected lane, load its image and shadow settings, then issue APPLY. Check ACCESS_ERROR before RUN. A rejected configuration-only edit can leave the previous settings runnable. The [ISA](isa.md), [host map](host.md) and [dual-engine guide](dual.md) cover the programming sequence.
 
-| Evidence | Coverage |
-| --- | --- |
-| `python model/verify.py` | Python ISA, host and protocol tests, including SPI, I²C NACK/retry, UART overrun and WS2812 |
-| `python model/usb_review/verify.py` | Independent model check of a fixed-length USB low-speed TX example, including NRZI, stuffing and EOP |
-| `python rtl/run_rtl.py` with Icarus | RTL pin traces generated by the Python model, plus CRC and management register tests |
-| [Routed gate regression with UART](../layout/routed-gates.log) | UART TX and RX overrun/recovery, SPI, I²C, I²C NACK, CRC-16/USB and management behavior using IHP cell models without routed delay annotation |
-| Archived physical reports | 16.666 ns extracted timing, +1.1246 ns setup and +0.0430 ns hold slack, zero capacitance and slew violations, LVS match, and 10/10 local Tiny Tapeout prechecks |
+## What happens under contention?
 
-The UART TX test loads the assembly program over management SPI and checks two
-8N1 frames on UO0 against a cycle trace independently checked for start and stop
-levels, LSB-first data, and 12 clock cycles per bit. The UART RX test sends
-nine frames into the eight-word RX FIFO, verifies the first eight arrive in
-order, checks the sticky overrun bit, clears it, and receives another frame.
-Two USB low-speed TX examples passed on RTL and the signed-off routed netlist.
-The IN token for address 63, endpoint 0 requires exactly one stuffed bit.
-The zero-length DATA0 packet exercises a frame without stuffing. The test
-loads the program over management SPI and compares both data pins and their
-enables cycle by cycle with the independent NRZI, stuffing and end-of-packet
-reference. Run `python rtl/run_rtl.py --usb-only` for the focused RTL replay.
-[Routed gate regression](../layout/routed-gates.log)
-The program requires a 64-word image and uses the CRC register as scratch
-state. This is digital transmit verification. The gate
-regression and static timing analysis address different aspects of the final
-netlist. Pin timing on a physical board remains to be measured.
+Three design choices extend the PIO-style instruction model.
 
-## Layout and build provenance
+* **Pin ownership.** A conflicting APPLY is rejected before the active mapping changes. STOP, a fault or a lane reset retains the claims. Release them with a successful APPLY or a chip reset. Shared open-drain permits multiple low drivers. Software still coordinates bus access.
+* **Sampling under backpressure.** If an IN would automatically push into a full RX FIFO, it stalls before sampling. The eventual sample belongs to the retry cycle. An external sender can keep advancing, so receive programs still need a service budget.
+* **Independent failure handling.** Each lane has a watchdog. In the [stress test](../eco10/icarus/stress.log), an illegal instruction faults lane 1 while lane 0 continues FIFO service and returns `0xCAFE`.
 
-The eight-entry GDS, LEF, routed netlist and SHA-256 manifest are under
-`layout/`. The manual custom GDS workflow packages these exact
-files. The standard RTL workflow builds from `src/config.json`. See the
-[physical results](physical.md) for the checkpoint repair and local evidence.
-The [official hosted precheck for the eight-entry layout](https://github.com/noiceofnanda/PIO/actions/runs/48967813616)
-passed on commit `497c2fb`. The
-[earlier passing run](https://github.com/noise-of-nanda/pio-plus/actions/runs/47795502149)
-covers the archived two-entry layout.
+The management link limits sustained streaming. At the tested 1 MHz, a 24-bit transaction takes at least 24 µs to move up to 16 payload bits. Both lanes share that budget. Locally timed edges can be much faster than host replenishment. The programmable [CRC step](timing-crc.md) lets a program update a running checksum on chip. The two USB low-speed examples are fixed TX-only packets with host-supplied CRC.
 
-The competition organizers confirmed that `ttihp27a/custom_gds` is accepted
-without a six-hour Actions timeout or a scratch rebuild in CI. The committed
-GDS, LEF and Verilog supplied to the action must match the passing official
-`ttihp27a` precheck run. This project supplies the routed Verilog netlist for
-that input. The workflow verifies `SHA256SUMS` before packaging and checks
-that the packaged files are byte-identical. Use the passing official run
-for the exact revision submitted.
+## What the evidence establishes
 
-The [project showcase](https://noiceofnanda.github.io/PIO/) provides
-the layout preview, a direct IHP CMOS5L viewer link, and verification links.
-The viewer loads the GDS from the current release layout directory.
+[Hosted run 52922628317](https://github.com/noiceofnanda/PIO/actions/runs/52922628317) passed all three jobs on [commit 7548f6f](https://github.com/noiceofnanda/PIO/commit/7548f6f6b6d90c535a719b84a1727b46265d9b9a).
 
-The build used LibreLane `3.1.0.dev4` and IHP SG13CMOS5L PDK revision
-`89d42ee6d2fd9b50b86a1aada6fee6673c3e6008`. LVS used Magic 8.3 revision 677
-and Netgen 1.5.323. The repository includes the
-[OpenROAD repair and signoff scripts](../scripts/README.md), [LVS report](../layout/gds-lvs.rpt),
-[timing metrics](../layout/timing-metrics.json), and
-[layout checksums](../layout/SHA256SUMS).
+| Check | Result and scope |
+|---|---|
+| [Custom GDS packaging](https://github.com/noiceofnanda/PIO/actions/runs/52922628317/job/163846153387) | Checked SHA-256 digests and compared the packaged GDS, LEF and Verilog byte for byte with the routed files. |
+| [Tiny Tapeout precheck](https://github.com/noiceofnanda/PIO/actions/runs/52922628317/job/163848621279) | Passed on the packaged layout. The separate [local report](../eco10/precheck/results.md) lists the KLayout DRC and integration checks. |
+| [Functional gate regression](https://github.com/noiceofnanda/PIO/actions/runs/52922628317/job/163848621262) | Icarus 13 ran 15 cases from clean logs. All 18 expected PASS messages appeared. The dual case reports three checks and stress reports two. |
 
-## AI disclosure
+The custom packaging action supplied the PDK name without the version needed by the stock gate installer. Our [workflow](../.github/workflows/local-gds.yaml) compares the downloaded netlist with the repository copy, checks the archived IHP cell model hashes and simulates the matching copy. No SDF delays are loaded. See the [protocol coverage table](../README.md#what-we-tested) and [replay instructions](eco10.md#icarus-four-state-regression).
 
-The project used AI assistance for RTL implementation and optimization,
-testbench and flow scripting, report inspection, and documentation. The
-verification claims above are based on the executable tests and saved tool
-reports.
+Separate checks target different failure modes. The [Python model](../model/) supplies protocol expectations. [Seeded RTL comparison](../rtl/lockstep.py) checks 12,000 single-lane cycles. The [ownership proof](../formal/README.md) abstracts the host, uses 32 words per lane and disables CRC. Removing a peer check breaks the proof as expected. Its scope is reduced RTL.
+
+## Physical trade-offs and reproducibility
+
+The original single engine used 0.274 mm² of standard cells. Two engines use 0.585 mm² within the same 8×4 IHP CMOS5L allocation. Utilization rose from 22.64% to 48.4%. The extra area buys a second writable program and independent scheduling. Pin count and management bandwidth stay fixed.
+
+The submitted layout candidate is the locally hardened and repaired ECO10 checkpoint. Packaging preserves that checkpoint. A fresh RTL build can produce a different layout. [Extracted timing reports](../README.md#implementation-evidence) show positive slack at three corners at 60 MHz. Slow setup is +2.73 ns and fast hold is +0.04 ns. A layout change warrants fresh extraction and timing checks. [Reproduction notes](eco10.md) document source recovery and local LVS checks. These results cover simulation and physical verification before fabrication.
+
+## AI assistance
+
+AI assisted with RTL revisions, CRC and timing optimization, test generation, physical-design scripts, log analysis, source recovery, workflow debugging and documentation. The linked programs, checksums, traces, proof harness and job logs let reviewers inspect the evidence behind the claims.

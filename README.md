@@ -1,8 +1,10 @@
-# PIO-plus Optimized · ECO10
+# PIO-plus Optimized
+
+[Competition write-up](docs/submission.md) · [Hosted verification passed](https://github.com/noiceofnanda/PIO/actions/runs/52922628317) · [Assembler](model/isa.py) · [Example programs](model/asm/)
 
 PIO-plus Optimized is a dual-engine programmable I/O processor for Tiny Tapeout. Each engine has its own program memory, clock divider, FIFOs and CRC unit. A host loads assembly programs over SPI to add serial protocols within the chip's timing, memory and pin limits.
 
-**The demonstration:** Engine 0 clocks out SPI word **0x8F00** while engine 1 transmits **0xA5** as an 8N1 UART frame. The UART frame starts and finishes while SPI chip select is low. The host sends two sequential RUN commands. The engines handle the wire timing.
+**Two protocols on one clock.** Engine 0 clocks out SPI word **0x8F00** while engine 1 transmits **0xA5** as an 8N1 UART frame. The UART frame starts and finishes while SPI chip select is low. The host sends two sequential RUN commands. The engines handle the wire timing.
 
 ![Concurrent SPI and UART TX](eco10/waves/concurrent.svg)
 
@@ -42,7 +44,9 @@ The design draws on RP2040 PIO concepts. PIO-plus adds a programmable reflected 
 | Concurrent SPI + UART TX | Single engine | Dual RTL + routed gates |
 | Interleaved two-engine FIFO traffic and fault isolation | Single engine | Dual RTL + routed gates |
 
-**ECO10 passed all 15 Icarus gate-level cases** with 18 expected PASS messages. The [summary](eco10/icarus/summary.txt) includes 14 fresh cases and the earlier concurrent [dual-engine run](eco10/icarus/dual.log). Icarus 13 used the complete routed netlist and original IHP models at a nominal 60 MHz with no SDF annotation. See the [replay instructions](docs/eco10.md#icarus-four-state-regression) and [concurrent pin trace](eco10/waves/icarus.vcd). Timing evidence comes from separate extracted STA reports.
+**Hosted verification passed on December 31, 2026.** [Run 52922628317](https://github.com/noiceofnanda/PIO/actions/runs/52922628317) packaged the existing ECO10 layout, passed Tiny Tapeout precheck and ran all 15 functional gate cases from scratch with 18 expected PASS messages. [Review the gate log](https://github.com/noiceofnanda/PIO/actions/runs/52922628317/job/163848621262) or check the archived logs locally with `python3 scripts/check_icarus.py`.
+
+The separate [local summary](eco10/icarus/summary.txt) includes 14 fresh cases and the earlier concurrent [dual-engine run](eco10/icarus/dual.log). Icarus 13 used the complete routed netlist and original IHP models at a nominal 60 MHz with no SDF annotation. See the [replay instructions](docs/eco10.md#icarus-four-state-regression) and [concurrent pin trace](eco10/waves/icarus.vcd). Timing evidence comes from separate extracted STA reports.
 
 The [pin ownership proof](formal/README.md) passed reset, induction and mutation checks for dual RTL with 32 words per lane and CRC disabled. It abstracts management SPI and does not prove the routed netlist.
 
@@ -69,10 +73,10 @@ The Python model checks instruction and protocol behavior. The seeded RTL compar
 | [Typical](eco10/logs/sta-typ.log) | +7.31 ns | +0.20 ns |
 | [Fast](eco10/logs/sta-fast.log) | +8.25 ns | +0.04 ns |
 
-KLayout DRC (Tiny Tapeout precheck) passed locally, with zero reported markers. All ten local checks passed. The routed functional tests use zero-delay models. Timing comes from the archived extracted STA. Neither simulation nor local precheck establishes silicon operation or hosted acceptance.
+KLayout DRC (Tiny Tapeout precheck) passed locally, with zero reported markers. All ten local checks passed. The routed functional tests use zero-delay models. Timing comes from the archived extracted STA. These are pre-silicon results. The smallest reported hold margin is 40 ps at the fast corner.
 
-## Review and release
+## Which files to review
 
-Use [eco10/](eco10/) for the optimized GDS, LEF, netlist and checksums. The historical [layout/](layout/) directory, project page and [previous README](README-legacy.md) describe the original single-engine design. The manual local-GDS workflow targets ECO10. Hosted verification and competition submission are pending.
+Use [eco10/](eco10/) for the optimized GDS, LEF, netlist and checksums. The historical [layout/](layout/) directory, project page and [previous README](README-legacy.md) describe the original single-engine design. The [packaging workflow](.github/workflows/local-gds.yaml) checks the existing routed files. The separate experimental hardening workflow produces a new layout.
 
 AI assistance was used to develop and revise RTL, explore CRC and timing optimizations, prepare verification and physical-design scripts, analyze failures, reconstruct this source snapshot and write documentation. [Reproduction notes](docs/eco10.md) describe what was exercised and the limits of that evidence.
