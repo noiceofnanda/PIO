@@ -21,6 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
+      - name: Fingerprint the stylesheet for browser caches
+        working-directory: site
+        run: |
+          hash=$(sha256sum style.css | cut -c1-16)
+          asset="style.$hash.css"
+          cp style.css "$asset"
+          sed -i "s|href=\"style.css\"|href=\"$asset\"|g" index.html
+          grep -Fq "href=\"$asset\"" index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
