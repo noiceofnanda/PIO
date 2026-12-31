@@ -34,6 +34,7 @@ The design draws on RP2040 PIO concepts. PIO-plus adds a programmable reflected 
 
 | Demonstration | Original evidence | Optimized (ECO10) evidence |
 |---|---|---|
+| [JTAG 16-bit data-register scan](#jtag-data-register-scan) | No replay | Dual RTL + routed gates, separate local test |
 | SPI mode 0 and UART TX | RTL + archived gates | Dual RTL + routed gates |
 | UART RX and overrun recovery | RTL + archived gates | Dual RTL + routed gates |
 | I²C read, write and NACK fixtures | RTL + archived gates | Dual RTL + routed gates |
@@ -55,6 +56,26 @@ The archived Verilator results use the [Verilator functional replay](docs/eco10.
 In the routed trace, SPI CS stays low for **166.660 µs**. Relative to assertion, UART TX starts at **49.298 µs** and finishes at **113.295 µs**. The host clocks each register transaction separately.
 
 The Python model checks instruction and protocol behavior. The seeded RTL comparison checks 12,000 single-lane cycles. The CRC test covers 65,536 input combinations. The next-PC sweep covers 122,880 cases. The dual test exercises conflicting claims, shared open-drain release and a STOP coincident with a pin fault. The separate stress test interleaves writes and reads on both FIFOs, injects an illegal instruction on lane 1, and checks that lane 0 still returns 0xCAFE.
+
+## JTAG data-register scan
+
+The [22-instruction program](model/asm/jtag_dr.asm) turns engine 0 into a JTAG controller by reusing the SPI demo's pins. UO0 becomes TMS, UO1 becomes TCK, UO2 drives TDI and UI0 samples TDO. The host loads the program over management SPI with divider 8, then supplies one TX word. No RTL or layout changes are needed.
+
+The low two side-set bits drive TMS and TCK together. Five rising clocks with TMS high reset the target. The program enters Run-Test/Idle, selects the data-register path and clocks through Capture-DR into Shift-DR. It shifts the first 15 bits in a loop. The final bit needs a separate instruction pair so TMS is high **on the sixteenth rising edge**. This shifts the last bit and enters Exit1-DR on the same edge.
+
+~~~asm
+        out pins, 1      side 1
+        in pins, 1       side 3
+~~~
+
+The [testbench target](rtl/tb_tt.v) drives TDO after falling TCK edges and samples TDI on rising edges, least significant bit first. It captures **0xA53D**, receives **0x96B3** at Update-DR and returns to idle. The host reads **0xA53D** and checks that the RX FIFO is then empty. Both runs checked 27 rising TCK edges and 16 shifts.
+
+| Reproduce from the repository root with Python 3 and Icarus 13 | Evidence |
+|---|---|
+| `bash scripts/jtag.sh rtl` | [Dual-engine RTL](eco10/logs/jtag-rtl.log) |
+| `bash scripts/jtag.sh gates` | [Routed netlist and IHP model checksums](eco10/logs/jtag-gates.log) |
+
+This simulated target selects a custom 16-bit register on reset. The example covers that DR path only. It does not exercise an instruction scan, IDCODE discovery, a multi-device chain or physical hardware. These local tests are separate from the 15 hosted cases above. The gate simulation uses functional models without SDF.
 
 ## Implementation evidence
 

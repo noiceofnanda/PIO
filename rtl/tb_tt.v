@@ -423,6 +423,84 @@ module tb_tt;
     reg [15:0] ignored;
     string waveform_path;
     reg [255:0] one_fixture;
+    // Independent target for the expected DR path. Observe settled pins at
+    // system-clock negedges and change TDO only after falling TCK.
+    task jtag_scan;
+        integer fd, n, i, edges, shifts, state, last_change;
+        reg [6:0] addr;
+        reg [15:0] data, dr, updated;
+        reg prev_clk, prev_tms, prev_tdi;
+        localparam RESET=0, IDLE=1, SELECT_DR=2, CAPTURE=3,
+                   SHIFT=4, EXIT1=5, UPDATE=6;
+        begin
+            power_reset();
+            fd=$fopen("jtag.txt","r");
+            if (!fd || $fscanf(fd,"%d",n)!=1) $fatal(1,"JTAG header");
+            for (i=0;i<n;i=i+1) begin
+                if ($fscanf(fd,"%h %h",addr,data)!=2) $fatal(1,"JTAG config");
+                write_reg(addr,data);
+            end
+            $fclose(fd);
+            expect_read(7,0,16'hffff);
+            write_reg(4,16'h96b3);
+            edges=0; shifts=0; state=RESET; updated=0; dr=0;
+            prev_clk=0; prev_tms=0; prev_tdi=0; last_change=-10;
+            fork
+                write_reg(0,1);
+                begin
+                    @final_spi_edge;
+                    for (i=0;i<1000;i=i+1) begin
+                        @(negedge clk);
+                        if (^uo[2:0] === 1'bx || oe !== 0 || uo[6:3] !== 0)
+                            $fatal(1,"unexpected JTAG pin drive");
+                        if (prev_tms!=uo[0] || prev_tdi!=uo[2]) last_change=i;
+                        if (!prev_clk && uo[1]) begin
+                            if (i-last_change<4) $fatal(1,"TMS/TDI setup");
+                            edges=edges+1;
+                            if (edges<=5 && !uo[0]) $fatal(1,"short reset");
+                            case (state)
+                                RESET: if (!uo[0]) state=IDLE;
+                                IDLE: if (uo[0]) state=SELECT_DR;
+                                SELECT_DR: begin
+                                    if (uo[0]) $fatal(1,"unexpected IR path");
+                                    state=CAPTURE;
+                                end
+                                CAPTURE: begin
+                                    if (uo[0]) $fatal(1,"skipped shift");
+                                    dr=16'ha53d; state=SHIFT;
+                                end
+                                SHIFT: begin
+                                    dr={uo[2],dr[15:1]}; shifts=shifts+1;
+                                    if (uo[0]) state=EXIT1;
+                                end
+                                EXIT1: begin
+                                    if (!uo[0]) $fatal(1,"unexpected pause");
+                                    state=UPDATE;
+                                end
+                                UPDATE: begin
+                                    if (uo[0]) $fatal(1,"expected idle");
+                                    state=IDLE;
+                                end
+                            endcase
+                        end
+                        if (prev_clk && !uo[1]) begin
+                            ui[0]=(state==SHIFT) ? dr[0] : 0;
+                            if (state==UPDATE) updated=dr;
+                        end
+                        prev_clk=uo[1]; prev_tms=uo[0]; prev_tdi=uo[2];
+                    end
+                end
+            join
+            if (edges!=27 || shifts!=16 || state!=IDLE || prev_clk || updated!==16'h96b3)
+                $fatal(1,"TAP edges=%d shifts=%d state=%d update=%h",edges,shifts,state,updated);
+            expect_read(6,16'h0100,16'hffff);
+            expect_read(5,16'ha53d,16'hffff);
+            expect_read(6,0,16'hffff);
+            expect_read(7,0,16'hffff);
+            $display("PASS JTAG DR scan: 27 TCK edges, 16 shifts, target=96b3 host=a53d, idle");
+        end
+    endtask
+
     integer progress_count = 0;
     always @(posedge clk) if ($test$plusargs("progress")) begin
         progress_count = progress_count + 1;
@@ -436,6 +514,7 @@ module tb_tt;
             $dumpfile(waveform_path);
             $dumpvars(1, tb_tt);
         end
+        if ($test$plusargs("jtag")) begin jtag_scan(); $finish; end
         if ($test$plusargs("stress")) begin lane_stress(); $finish; end
         if ((DUAL && !$test$plusargs("protocols")) || $test$plusargs("dual")) begin dual_test(); $finish; end
         if ($test$plusargs("switch_demo")) begin
