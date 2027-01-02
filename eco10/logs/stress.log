@@ -1,6 +1,6 @@
 PASS interleaved two-lane TX/RX FIFO ordering
 PASS lane 1 illegal instruction while lane 0 continues FIFO service
-- /workspace/scratch/1225a41034ba/PIO/../sim2/test.v:430: Verilog $finish
+- <simulation-build>/test.v:430: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.54
 - Verilator: $finish at 1ms; walltime 2.019 s; speed 569.241 us/s
 - Verilator: cpu 2.010 s on 1 threads; allocated 3 MB

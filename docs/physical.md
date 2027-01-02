@@ -1,6 +1,8 @@
 > Historical V1 documentation. For PIO-plus Optimized use the [dual-engine guide](eco10.md) and [repository overview](../README.md).
 
-﻿# PIO-plus physical signoff
+# Original single-engine physical design
+
+Historical trial paths below are relative to the original build workspace. They identify archived experiments and are not required to reproduce the optimized tests.
 
 ## Eight-word RX candidate
 
@@ -56,7 +58,7 @@ annotation filter log are archived.
 The sections below describe intermediate runs. Status statements there refer to those runs. The original two-entry build files are stored in a local backup.
 
 The precheck on the earlier NOR4 GDS ended with SIGHUP and produced no
-final result. Its log is `/home/noice/pio-asic/fetch-onehot/nor4-precheck.log`.
+final result. Its log is `fetch-onehot/nor4-precheck.log`.
 The signal alone does not establish the interruption's cause.
 The 40% capacitance-margin trial completed with five capacitance violations,
 zero slew violations, +0.242 ns setup and +0.0287 ns hold worst slack. Its
@@ -211,7 +213,7 @@ corner. Setup and hold TNS are both zero at every measured corner. This is a
 small hold margin. The STA report also lists three maximum-capacitance and
 eight maximum-slew violations, so electrical signoff remains open. The
 matching report is under
-`/home/noice/pio-asic/fetch-onehot/runs/hold-route-resume/12-openroad-stapostpnr`.
+`fetch-onehot/runs/hold-route-resume/12-openroad-stapostpnr`.
 This route has zero router DRC, antenna, and disconnected-pin violations.
 Its routed IHP cell netlist passed the SPI, I2C, I2C address NACK, CRC-16/USB,
 and management fault/reset pin-level regression in Icarus 13.0. This
@@ -226,7 +228,7 @@ The selected 10 ps placement and 5 ps global-route hold-margin trial gives
 slack. Setup and hold TNS are zero across the measured corners. Its routed
 report lists two maximum-capacitance and ten maximum-slew violations. The
 report is under
-`/home/noice/pio-asic/fetch-onehot/runs/hold-margin-10ps/19-openroad-stapostpnr`.
+`fetch-onehot/runs/hold-margin-10ps/19-openroad-stapostpnr`.
 The hold margin and electrical violations still need signoff resolution.
 The selected GDS, LEF, and routed cell netlist are copied to
 `artifacts/hold-10ps/` on the D-backed project drive. The routed cell
@@ -241,7 +243,7 @@ is running on that artifact; it has not yet produced a final pass/fail report.
 Excluding `sg13cmos5l_nor4_1` from synthesis produced a separate routed trial
 with +0.289 ns slow-corner setup and +0.0298 ns fast-corner hold. Its post-route
 STA reports zero maximum-slew violations but six maximum-capacitance violations.
-The trial is under `/home/noice/pio-asic/fetch-onehot/runs/nor4-drive/55-openroad-stapostpnr`.
+The trial is under `fetch-onehot/runs/nor4-drive/55-openroad-stapostpnr`.
 Its routed IHP cell netlist passed the full pin-level regression. GDS, LEF,
 and routed netlist are copied to `artifacts/nor4-drive/` on the D-backed drive.
 The project config now selects this mapping because it removes all reported
@@ -252,13 +254,13 @@ violations from six to five, but worsened slow-corner setup to +0.242 ns and
 fast-corner hold to +0.0287 ns. The extra repair step is not selected.
 
 The one-hot source is in `src/`. Its physical reports are under
-`/home/noice/pio-asic/fetch-onehot/runs/fetch-resume/19-openroad-stapostpnr`
-and `/home/noice/pio-asic/fetch-onehot/runs/fetch-timing-repair/14-openroad-stapostpnr`.
+`fetch-onehot/runs/fetch-resume/19-openroad-stapostpnr`
+and `fetch-onehot/runs/fetch-timing-repair/14-openroad-stapostpnr`.
 
 The source reports are under
-`/home/noice/pio-asic/baseline/runs/route-resume/12-openroad-stapostpnr`
+`baseline/runs/route-resume/12-openroad-stapostpnr`
 in Ubuntu. The timing-repair reports are under
-`/home/noice/pio-asic/baseline/runs/timing-repair/14-openroad-stapostpnr`.
+`baseline/runs/timing-repair/14-openroad-stapostpnr`.
 The experiment uses the original global-route checkpoint and enables
 LibreLane post-global-route timing repair without changing the RTL.
 

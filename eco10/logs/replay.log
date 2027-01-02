@@ -11,7 +11,7 @@ PASS usb_stuffed_token.txt (1800 pin cycles)
 PASS usb_data0.txt (1800 pin cycles)
 PASS CRC-16/USB check word through management SPI
 PASS management cancellation, dirty protection, and fault/reset (width=6 CRC=1)
-- /workspace/scratch/1225a41034ba/PIO/../sim2/test.v:483: Verilog $finish
+- <simulation-build>/test.v:483: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.54
 - Verilator: $finish at 22ms; walltime 220.340 s; speed 98.746 us/s
 - Verilator: cpu 219.429 s on 1 threads; allocated 4 MB
